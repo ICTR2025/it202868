@@ -262,6 +262,7 @@ async function getWeather(manual){
   document.querySelector('[data-k="tmax"]').value=Math.round(mx);
   document.querySelector('[data-k="tmin"]').value=Math.round(mn);
   document.querySelector('[data-k="hum"]').value=Math.round(h.reduce(function(a,b){return a+b},0)/h.length);
+  applyTypes();showCustom();
   $("wmsg").textContent="귤현동 기준으로 가져왔습니다(습도는 하루 평균). 필요하면 수정하세요. 날씨 자료: Open-Meteo.com";
   if(manual||rev!==null)touch();
  }catch(e){if(date===cur)$("wmsg").textContent="날씨를 가져오지 못했습니다("+errMsg(e)+"). 직접 입력해 주세요."}
@@ -274,7 +275,14 @@ var MAXC=5,capHit=false;
 function addInst(t){(t.inst||[]).forEach(function(x){if(rec.custom.indexOf(x)>-1)return;if(rec.custom.length<MAXC)rec.custom.push(x);else capHit=true})}
 function matchedNames(){
  var txt=["t_common"].concat(DIV.map(function(d){return"t_"+d[0]})).map(q).join("\n").split("\n").map(nz);
- return WT.filter(function(t){return inSeason(t)&&kwOf(t).some(function(k){return txt.some(function(l){return l.indexOf(k)>-1})})}).map(function(t){return t.name})}
+ return WT.filter(function(t){return inSeason(t)&&inTemp(t)&&kwOf(t).some(function(k){return txt.some(function(l){return l.indexOf(k)>-1})})}).map(function(t){return t.name})}
+function inTemp(t){
+ var lo=t.tl,hi=t.th,hasLo=lo!==undefined&&lo!==null&&lo!=="",hasHi=hi!==undefined&&hi!==null&&hi!=="";
+ if(!hasLo&&!hasHi)return true;
+ var a=String(q("tmin")).trim(),b=String(q("tmax")).trim();
+ if(hasLo){if(a===""||isNaN(+a)||+a>+lo)return false}
+ if(hasHi){if(b===""||isNaN(+b)||+b>+hi)return false}
+ return true}
 function inSeason(t){
  var m=String(t.m||"").replace(/\s+/g,"");if(!m)return true;
  var mo=+(cur||"").slice(5,7);if(!mo)return true;
@@ -471,6 +479,7 @@ function lines(v){return v.split("\n").map(function(x){return x.trim()}).filter(
 document.addEventListener("input",function(e){var t=e.target;if(!t.dataset||!t.dataset.k)return;calc();
  if(t.dataset.k==="tbm_w"){rec._wAuto=(t.value.trim()==="");if(rec._wAuto)autoWork()}
  else if(/^t_/.test(t.dataset.k)){autoWork();applyTypes()}
+ else if(t.dataset.k==="tmin"||t.dataset.k==="tmax"){applyTypes();showCustom()}
  touch()});
 $("wauto").onclick=function(){rec._wAuto=true;autoWork();touch()};
 document.addEventListener("change",function(e){if(e.target.dataset&&e.target.dataset.k)touch()});

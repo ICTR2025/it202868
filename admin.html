@@ -23,6 +23,8 @@ label{font-size:13px;color:var(--mu)}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px;max-width:100%}
 textarea{width:100%;min-height:76px;resize:vertical}
 input[type=number]{width:96px;text-align:right}
+input.tm{width:64px;text-align:center}
+input.tm.bad{outline:2px solid #d33}
 input[readonly]{opacity:.75}
 .sm{width:80px}
 button,.btn{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
@@ -177,12 +179,12 @@ $("cfgdef").onclick=function(){$("cfgp").value=POOL_DEF.join("\n");$("cfgs").val
 
 /* ---- 작업 종류 ---- */
 function wtRender(arr){
- var h="";arr.forEach(function(){h+='<div class="card wte"><div class="row"><label>작업 종류</label><input class="wn" style="flex:1;min-width:160px"><button type="button" class="g wdel">삭제</button></div><label>키워드 (쉼표로 구분)</label><input class="wk" style="width:100%"><label>적용 월 (비우면 연중 / 예: 6-8 또는 11-2 또는 6-8,12)</label><input class="wm" style="width:100%" placeholder="예: 6-8"><label>위험요인 (한 줄에 하나)</label><textarea class="wr"></textarea><label>관리감독자 지시사항 (한 줄에 하나)</label><textarea class="wi"></textarea></div>'});
+ var h="";arr.forEach(function(){h+='<div class="card wte"><div class="row"><label>작업 종류</label><input class="wn" style="flex:1;min-width:160px"><button type="button" class="g wdel">삭제</button></div><label>키워드 (쉼표로 구분)</label><input class="wk" style="width:100%"><label>적용 월 (비우면 연중 / 예: 6-8 또는 11-2 또는 6-8,12)</label><input class="wm" style="width:100%" placeholder="예: 6-8"><label>기온 조건 (비우면 상관없음 · 둘 다 입력하면 모두 만족할 때만 적용)</label><div class="row"><span>최저기온</span><input type="number" class="wtl" style="width:80px" placeholder="예: -5"><span>℃ 이하 그리고 최고기온</span><input type="number" class="wth" style="width:80px" placeholder="예: 5"><span>℃ 이하</span></div><label>위험요인 (한 줄에 하나)</label><textarea class="wr"></textarea><label>관리감독자 지시사항 (한 줄에 하나)</label><textarea class="wi"></textarea></div>'});
  $("wted").innerHTML=h||'<div class="note">등록된 작업 종류가 없습니다.</div>';
  var bl=$("wted").querySelectorAll(".wte");
- arr.forEach(function(t,i){bl[i].querySelector(".wn").value=t.name||"";bl[i].querySelector(".wk").value=(t.kw||[]).join(", ");bl[i].querySelector(".wm").value=t.m||"";bl[i].querySelector(".wr").value=(t.risks||[]).join("\n");bl[i].querySelector(".wi").value=(t.inst||[]).join("\n")});
+ arr.forEach(function(t,i){bl[i].querySelector(".wn").value=t.name||"";bl[i].querySelector(".wk").value=(t.kw||[]).join(", ");bl[i].querySelector(".wm").value=t.m||"";bl[i].querySelector(".wtl").value=(t.tl==null?"":t.tl);bl[i].querySelector(".wth").value=(t.th==null?"":t.th);bl[i].querySelector(".wr").value=(t.risks||[]).join("\n");bl[i].querySelector(".wi").value=(t.inst||[]).join("\n")});
 }
-function wtRead(){return[].slice.call($("wted").querySelectorAll(".wte")).map(function(b){return{name:b.querySelector(".wn").value.trim(),kw:b.querySelector(".wk").value.split(/[,，\n]/).map(function(x){return x.trim()}).filter(Boolean),m:b.querySelector(".wm").value.trim(),risks:lines(b.querySelector(".wr").value),inst:lines(b.querySelector(".wi").value)}})}
+function wtRead(){return[].slice.call($("wted").querySelectorAll(".wte")).map(function(b){return{name:b.querySelector(".wn").value.trim(),kw:b.querySelector(".wk").value.split(/[,，\n]/).map(function(x){return x.trim()}).filter(Boolean),m:b.querySelector(".wm").value.trim(),tl:(b.querySelector(".wtl").value===""?null:+b.querySelector(".wtl").value),th:(b.querySelector(".wth").value===""?null:+b.querySelector(".wth").value),risks:lines(b.querySelector(".wr").value),inst:lines(b.querySelector(".wi").value)}})}
 $("wtnew").onclick=function(){var a=wtRead();a.push({name:"",kw:[],risks:[],inst:[]});wtRender(a)};
 $("wted").addEventListener("click",function(e){var b=e.target.closest(".wdel");if(!b)return;
  var a=wtRead(),i=[].indexOf.call($("wted").querySelectorAll(".wte"),b.closest(".wte"));a.splice(i,1);wtRender(a)});
