@@ -280,8 +280,8 @@ function inTemp(t){
  var lo=t.tl,hi=t.th,hasLo=lo!==undefined&&lo!==null&&lo!=="",hasHi=hi!==undefined&&hi!==null&&hi!=="";
  if(!hasLo&&!hasHi)return true;
  var a=String(q("tmin")).trim(),b=String(q("tmax")).trim();
- if(hasLo){if(a===""||isNaN(+a)||+a>+lo)return false}
- if(hasHi){if(b===""||isNaN(+b)||+b>+hi)return false}
+ if(hasLo){if(a===""||isNaN(+a))return false;if(t.tlo==="ge"?+a<+lo:+a>+lo)return false}
+ if(hasHi){if(b===""||isNaN(+b))return false;if(t.tho==="ge"?+b<+hi:+b>+hi)return false}
  return true}
 function inSeason(t){
  var m=String(t.m||"").replace(/\s+/g,"");if(!m)return true;
