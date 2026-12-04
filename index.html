@@ -172,7 +172,7 @@ function errMsg(e){return(e&&e.message)?e.message:"오류"}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
 function buildAl(){
- var h="";NAMES.forEach(function(n,i){if(EXEMPT[n]){h+='<div><b>'+n+'</b><span class="note">'+EXEMPT[n]+' (측정 안 함)</span></div>';return}h+='<div><b>'+n+'</b><select data-k="as'+i+'" class="ast" title="비번/휴무 선택"><option value="">측정</option><option>비번</option><option>휴무</option></select><input type="number" step="0.01" min="0" class="sm" value="0.00" data-k="a'+i+'"><input type="text" class="tm" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" data-k="at'+i+'"><button type="button" class="g clk" data-t="at'+i+'" title="현재 시간 입력">현재 시간</button></div>'});$("al").innerHTML=h;
+ var h="";NAMES.forEach(function(n,i){if(EXEMPT[n]){h+='<div><b>'+n+'</b><span class="note">'+EXEMPT[n]+' (측정 안 함)</span></div>';return}h+='<div><b>'+n+'</b><select data-k="as'+i+'" class="ast" title="비번/휴무/휴가 선택"><option value="">측정</option><option>비번</option><option>휴무</option><option>휴가</option></select><input type="number" step="0.01" min="0" class="sm" value="0.00" data-k="a'+i+'"><input type="text" class="tm" inputmode="numeric" maxlength="5" placeholder="00:00" autocomplete="off" data-k="at'+i+'"><button type="button" class="g clk" data-t="at'+i+'" title="현재 시간 입력">현재 시간</button></div>'});$("al").innerHTML=h;
 }
 function build(){
  var h="";GAS.forEach(function(g){h+='<tr><td class="l">'+g[1]+'</td><td><input type="number" class="p" data-k="p_'+g[0]+'" data-m="'+g[0]+'"></td><td><input type="number" data-k="c_'+g[0]+'" data-m="'+g[0]+'" class="c"></td><td class="u" id="u_'+g[0]+'"></td></tr>'});$("gas").innerHTML=h;
@@ -346,6 +346,7 @@ function nowStr(){return iso(new Date())+" "+hhmm()}
 function fillFields(){
  fields().forEach(function(e){var k=e.dataset.k,d=e.type==="checkbox"?e.defaultChecked:(e.tagName==="SELECT"?(e.options.length?e.options[0].value:""):e.defaultValue);
   if(k in rec){if(e.type==="checkbox")e.checked=rec[k];else e.value=rec[k]}else{if(e.type==="checkbox")e.checked=d;else e.value=d}
+  if(e.tagName==="SELECT"&&e.selectedIndex<0)e.selectedIndex=0;
   e.readOnly=false});
  GAS.concat(WAT).forEach(function(g){var f=null;for(var i=0;i<prevData.length;i++){if(prevData[i]["c_"+g[0]]){f=prevData[i]["c_"+g[0]];break}}
   var el=document.querySelector('[data-k="p_'+g[0]+'"]');if(f!==null){el.value=f;el.readOnly=true}});
