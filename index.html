@@ -97,6 +97,7 @@ details.card summary{cursor:pointer}
  </div>
  <b>일반 지시사항</b>
  <div class="chk" id="dir"></div>
+ <div class="row noprint" style="margin:4px 0"><input id="dirnew" maxlength="120" placeholder="일반 지시사항 직접 입력" style="flex:1;min-width:200px"><button type="button" class="g" id="dirnewgo">추가</button><span class="note" id="dirmsg"></span></div>
  <button class="g noprint" id="shuf">다시 뽑기</button>
 </div>
 
@@ -111,6 +112,7 @@ details.card summary{cursor:pointer}
  <div class="row"><label>작업공정</label><input data-k="tbm_w" style="flex:1;min-width:200px"><button type="button" class="g noprint" id="wauto">자동 작성</button></div>
  <div class="row" style="gap:8px;margin:0"><label style="margin:0">안전조치 (선택한 항목이 자동 입력됩니다)</label><button class="g noprint" id="sfshuf" type="button">다시 뽑기</button></div>
  <div class="chk" id="sf"></div>
+ <div class="row noprint" style="margin:4px 0"><input id="sfnew" maxlength="120" placeholder="안전조치 직접 입력" style="flex:1;min-width:200px"><button type="button" class="g" id="sfnewgo">추가</button><span class="note" id="sfmsg"></span></div>
  <label>환류</label><textarea data-k="tbm_f" style="min-height:56px"></textarea>
  <div class="row noprint"><label>TBM 사진</label><input type="file" id="ph" accept="image/*"></div>
  <img id="pv" alt="TBM 사진">
@@ -503,6 +505,17 @@ $("dir").addEventListener("change",function(e){
  var lim=Math.max(0,4-(rec.custom||[]).length);
  if(e.target.checked&&$("dir").querySelectorAll("input:checked").length>lim){e.target.checked=false;showDir();return}
  rec.rnd=[].slice.call($("dir").querySelectorAll("input:checked")).map(function(e){return dirItems[e.dataset.i]});mkDir();showDir();touch()});
+$("dirnewgo").onclick=function(){var v=$("dirnew").value.trim(),m=$("dirmsg");m.textContent="";if(!v)return;
+ var cu=rec.custom||[],lim=Math.max(0,4-cu.length);
+ if(!lim){m.textContent="작업맞춤 지시사항이 가득 차서 추가할 수 없습니다.";return}
+ if(cu.indexOf(v)>-1||(rec.rnd||[]).indexOf(v)>-1){m.textContent="이미 선택된 항목입니다.";return}
+ var r=(rec.rnd||[]).slice(),cut=false;while(r.length>=lim){r.pop();cut=true}
+ r.push(v);rec.rnd=r;mkDir();showDir();$("dirnew").value="";if(cut)m.textContent="자리가 없어 마지막 선택 항목 하나를 해제했습니다.";touch()};
+$("dirnew").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("dirnewgo").click()}});
+$("sfnewgo").onclick=function(){var v=$("sfnew").value.trim(),m=$("sfmsg");m.textContent="";if(!v)return;
+ var a=(rec.sfs||[]).slice();if(a.indexOf(v)>-1){m.textContent="이미 선택된 항목입니다.";return}
+ a.push(v);rec.sfs=a;showSf();$("sfnew").value="";touch()};
+$("sfnew").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("sfnewgo").click()}});
 $("sfshuf").onclick=function(){rec.sfs=shuffle(SAFE).slice(0,3);showSf();touch()};
 $("sf").addEventListener("change",function(){rec.sfs=[].slice.call($("sf").querySelectorAll("input:checked")).map(function(e){return sfItems[e.dataset.i]});touch()});
 $("ph").onchange=function(){var f=this.files[0];if(!f)return;resize(f,function(u){photo=u;showPhoto();dirty=true;ver++;saveNow()})};
