@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고소작업 허가서 작성</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#e9ecf1;--tx:#111;--mu:#5b6573;--ac:#1f5fbf;--bd:#222;--er:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1f26;--mu:#a5afbd;--ac:#7aaaf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#111;font:14px/1.5 "함초롬바탕","HCR Batang","Batang","바탕","Noto Serif KR",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1320px;margin:0 auto;padding:12px 14px 0;color:var(--tx);font-family:"Malgun Gothic",sans-serif}
+.top .ban{background:#fff8c5;border:1px solid #e0c200;border-radius:8px;padding:8px 12px;font-size:13px;color:#222}
+.top .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0;color:var(--mu);font-size:13px}.top a{color:var(--ac)}.top button{cursor:pointer}
+.top button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--ac);background:transparent;color:var(--ac)}
+.sheets{max-width:1320px;margin:12px auto 30px;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:16px;align-items:start}
+.sheet{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:26px 30px 24px;min-height:760px;color:#111}
+.sheet h1{font-size:24px;letter-spacing:.2em;text-align:center;margin:0 0 14px;font-weight:700}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet td,.sheet th{border:1px solid #222;padding:3px 6px;vertical-align:middle;font-weight:400}
+.sheet th{background:#efefef;text-align:center;white-space:nowrap}
+.sheet input[type=text],.sheet input[type=date],.sheet select,.sheet textarea{font:inherit;color:#111;background:#f3f7ff;border:1px solid #9fb4d6;border-radius:3px;padding:2px 4px;max-width:100%}
+.sheet input.w{width:100%}.sheet textarea{width:100%;min-height:54px}
+.sheet .blank{display:inline-block;min-width:90px;border-bottom:1px dashed #999;color:#888;font-size:11px;text-align:center;font-family:"Malgun Gothic",sans-serif}
+.c{text-align:center}.chk{width:17px;height:17px;vertical-align:middle;accent-color:#111}
+.chk.o{border-radius:50%}
+input.o{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1.5px solid #111;border-radius:50%;vertical-align:middle;background:#fff;margin:0}
+input.o:checked{background:radial-gradient(#111 45%,#fff 50%)}
+.sm{font-size:12px;color:#555;font-family:"Malgun Gothic",sans-serif}
+.hh{width:56px}
+.art{margin:7px 0 0}.art b{font-weight:700}
+.art select{display:block;width:100%;margin:2px 0;font-size:12.5px;font-family:"Malgun Gothic",sans-serif}
+.art .pt{margin:1px 0 0 14px;min-height:20px}
+.err{color:var(--er);font-size:12px;font-family:"Malgun Gothic",sans-serif;min-height:16px}
+.ok{color:#2e7d32}
+.tm{width:58px;text-align:center}
+.sg td{height:30px;padding:2px}.sg input{padding:1px 3px;text-align:center}
+.pre td{height:26px}
+.po{display:none}
+@media print{
+ @page{size:A4;margin:11mm 12mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}
+ .top,.scr,.err,.sm.scr{display:none!important}
+ .po{display:inline}
+ .sheets{display:block;margin:0;padding:0;max-width:none}
+ .sheet{box-shadow:none;padding:0;min-height:0;width:100%;break-after:page;page-break-after:always;font-size:10pt;line-height:1.35}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ body.only1 #p2,body.only2 #p1{display:none!important}
+ .sheet h1{font-size:21pt;margin:0 0 8px}
+ .sheet td,.sheet th{padding:1px 5px}
+ .sheet input:not(.chk):not(.o),.sheet textarea{border:0!important;background:none!important;padding:0!important;font-size:inherit;border-radius:0;resize:none;overflow:hidden}
+ .sheet input::placeholder,.sheet textarea::placeholder{color:transparent}
+ .sheet input.w{width:100%}
+ .sheet select{display:none}
+ .art select,.art input.w[id^=ct]{display:none}
+ .sheet .blank{border-bottom:0;color:transparent;min-width:70px}
+ .sg input{text-align:center}
+ .tm{width:auto}
+}
+</style>
+
+<div class="top">
+ <div class="bar"><b style="font-size:16px;color:var(--tx)">고소작업 허가서 작성</b><button id="pa" type="button">허가서 + 회의 인쇄</button><button id="pb" type="button">허가서만 인쇄</button><button id="pc" type="button">회의만 인쇄</button><a href="index.html">일지 화면으로</a></div>
+ <div class="bar">푸른 칸에 입력한 뒤 인쇄하세요. 입력 내용은 저장되지 않으므로 새로고침하면 지워집니다. 점선 칸(허가번호·허가일자 등)은 인쇄 후 손으로 적습니다. 인쇄 창에서 용지 A4, 배율 100%, 머리글·바닥글 끄기로 설정하세요.</div>
+</div>
+
+<div class="sheets">
+<!-- ===== 허가서 ===== -->
+<section class="sheet" id="p1">
+ <h1>고소작업 허가서</h1>
+ <table style="margin-bottom:6px">
+  <tr><td style="width:50%">허가번호 : <span class="blank">인쇄 후 기재</span></td><td>허가일자 : <span class="blank">인쇄 후 기재</span></td></tr>
+  <tr><td colspan="2">신 청 인 : 부서 <input type="text" id="team" placeholder="부서" style="width:120px"> &nbsp;직책 <input type="text" style="width:70px"> &nbsp;성명 <input type="text" style="width:80px"> (서명)</td></tr>
+  <tr><td colspan="2">작업허가기간 : <span class="scr"><input type="date" id="pd"> &nbsp;<select id="ph1" class="hh"></select> 시 부터 <select id="ph2" class="hh"></select> 시 까지</span><span class="po" id="ppo"></span>
+   <div class="err" id="pe"></div></td></tr>
+  <tr><td colspan="2">작업지역 : <input type="text" id="area" class="w" style="width:calc(100% - 75px)"></td></tr>
+  <tr><td colspan="2">작업장소 : <input type="text" id="place" class="w" style="width:calc(100% - 75px)"></td></tr>
+  <tr><td colspan="2"><b>작 업 내 용</b><textarea id="work"></textarea></td></tr>
+ </table>
+ <table style="margin-bottom:6px">
+  <tr><th colspan="2">관련작업 허가(첨부서류)</th></tr>
+  <tr><td>o 밀폐공간출입허가</td><td class="c" style="width:60px"><input type="checkbox" class="chk"></td></tr>
+  <tr><td>o 화기작업허가</td><td class="c"><input type="checkbox" class="chk"></td></tr>
+  <tr><td>o 정전작업(작업계획서)</td><td class="c"><input type="checkbox" class="chk"></td></tr>
+ </table>
+ <div class="sm" style="margin:-2px 0 6px">※ 해당하는 경우 체크표시 ☑</div>
+ <table id="sf">
+  <tr><th>안전조치 요구사항</th><th style="width:64px">필요 □</th><th style="width:64px">확인 ○</th></tr>
+ </table>
+ <div class="sm" style="margin:2px 0 6px">* 필요한 부분에 ☑ 표시, 확인은 ○ 표시</div>
+ <table>
+  <tr><td style="height:60px;width:80px" class="c"><b>특별<br>요구<br>사항</b></td><td><textarea style="height:54px"></textarea></td></tr>
+  <tr><td colspan="2" class="pre" style="line-height:2">작업완료확인 : <span class="blank">인쇄 후 기재</span> &nbsp; 완료시간 : <span class="blank">인쇄 후 기재</span> &nbsp; 확 인 자 : <span class="blank">인쇄 후 기재</span><div style="display:flex;gap:6px;align-items:flex-start;margin-top:4px"><span style="white-space:nowrap;padding-top:3px">작 업 자 :</span><textarea id="workers" style="min-height:44px" placeholder="여러 명이면 쉼표(,)나 줄바꿈으로 구분"></textarea></div></td></tr>
+  <tr><td colspan="2" style="line-height:1.9">(승인자) 부서 <b>귤현기지지원팀</b> &nbsp; 직급(위) <b>팀장</b> &nbsp; 성명 <b>이 성 훈</b> (서명)<br>(관련부서 협조자) 부서 <input type="text" style="width:90px"> 직급(위) <input type="text" style="width:60px"> 성명 <input type="text" style="width:70px"> (서명)</td></tr>
+ </table>
+</section>
+
+<!-- ===== 회의 ===== -->
+<section class="sheet" id="p2">
+ <h1>고소작업 허가 신청 회의</h1>
+ <table>
+  <tr><th style="width:80px">일 시</th><td><span class="scr"><input type="date" id="md"> &nbsp;<input type="text" class="tm" id="ms" value="10:00" maxlength="5" inputmode="numeric"> ~ <input type="text" class="tm" id="me" value="10:30" maxlength="5" inputmode="numeric"></span><span class="po" id="mpo"></span>
+   <div class="err" id="me2"></div></td></tr>
+  <tr><th>장 소</th><td><input type="text" class="w" value="종합관리동 4층 사무실"></td></tr>
+  <tr><th>회의내용</th><td>
+   <div style="font-weight:700">산업안전보건기준에 관한 규칙 제42조~49조에 관한 사항</div>
+   
+   <div id="arts"></div>
+  </td></tr>
+  <tr><th>작업구역</th><td><input type="text" class="w" id="zone"></td></tr>
+ </table>
+ <table class="sg" style="margin-top:8px;table-layout:fixed"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:14%"><col style="width:12%"><col style="width:9%"><col style="width:15%"><col style="width:14%"><col style="width:12%"></colgroup><tr><th colspan="8">서 명 부</th></tr>
+  <tr><th>연번</th><th>직위</th><th>성명</th><th>서명</th><th>연번</th><th>직위</th><th>성명</th><th>서명</th></tr>
+ </table>
+</section>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+/* 허가서 안전조치 16개 */
+var SF=["작업에 적합한 작업발판 및 안전난간설치 여부","안전대 착용 및 부착 여부","추락 방지용 방망 설치 여부"];
+var on={3:1,5:1,9:1,11:1};
+SF.forEach(function(t,i){var r=document.createElement("tr");r.innerHTML='<td>'+(i+1)+'. '+t+'</td><td class="c"><input type="checkbox" class="chk"'+''+'></td><td class="c"><input type="checkbox" class="o"></td>';$("sf").appendChild(r)});
+/* 시 선택 */
+["ph1","ph2"].forEach(function(id){var o=document.createElement("option");o.value="";o.textContent="--";$(id).appendChild(o)});
+for(var h=0;h<24;h++){var s=("0"+h).slice(-2);["ph1","ph2"].forEach(function(id){var o=document.createElement("option");o.value=h;o.textContent=s;$(id).appendChild(o)})}
+
+/* 서명부 */
+var sg=document.querySelector(".sg");for(var i=1;i<=5;i++){var r=document.createElement("tr");var I='<input type="text" class="w" style="border-color:#9fb4d6">';r.innerHTML='<td class="c">'+i+'</td><td>'+I+'</td><td>'+I+'</td><td></td><td class="c">'+(i+5)+'</td><td>'+I+'</td><td>'+I+'</td><td></td>';sg.appendChild(r)}
+/* 회의 내용 목록 */
+var A=[
+["제42조(추락의 방지)",["추락 위험이 있는 장소에 작업발판을 설치하여야 한다.","작업발판 설치가 곤란한 경우 추락방호망을 설치하여야 한다.","추락방호망의 설치 위치와 수직거리를 규정에 맞게 설정해야 한다.","추락방호망 설치가 불가능한 경우, 근로자에게 안전대 착용을 요구한다.","이동식 사다리 사용 시 안전한 설치와 적절한 점검을 해야 한다."]],
+["제43조(개구부 등의 방호 조치)",["작업발판 및 통로의 끝, 개구부에는 난간 등 방호조치를 설치해야 한다.","덮개를 설치 시, 뒤집히거나 떨어지지 않도록 조치해야 한다.","수직형 추락방망은 한국산업표준에 맞는 성능기준을 충족해야 한다.","개구부는 어두운 곳에서도 구별할 수 있도록 표시한다.","난간 등의 설치가 곤란한 경우, 추락방호망을 설치하여야 한다."]],
+["제44조(안전대의 부착설비 등)",["추락 위험이 있는 높이 2미터 이상의 장소에서 근로자에게 안전대를 착용시킨다.","안전대 부착설비는 안전하게 설치되어야 하며, 풀리거나 처지지 않도록 한다.","작업 전, 안전대 및 부속설비의 이상 유무를 점검해야 한다.","안전대 부착설비가 손상된 경우 즉시 수리하거나 교체해야 한다.","안전대 착용 시 높이와 작업 환경에 맞는 부속설비를 사용해야 한다."]],
+["제45조(지붕 위에서의 위험 방지)",["지붕 가장자리에 안전난간을 설치해야 한다.","채광창에는 견고한 덮개를 설치해야 한다.","슬레이트 지붕에는 폭 30cm 이상의 발판을 설치해야 한다.","지붕에서 작업하기 어려운 경우, 추락방호망을 설치한다.","지붕 위에서 작업 시 안전대 착용을 의무화해야 한다."]],
+["제46조(승강설비의 설치)",["높이 또는 깊이가 2미터를 초과하는 작업에 승강설비를 설치해야 한다.","승강설비 설치가 곤란한 경우, 작업의 성격에 맞는 대체 방법을 찾아야 한다.","승강설비는 반드시 근로자들의 안전을 고려하여 설치한다.","건설용 리프트와 같은 안전한 승강설비를 사용해야 한다.","승강설비가 설치된 경우, 관련 안전 교육을 반드시 진행해야 한다."]],
+["제47조(구명구 등)",["수상 또는 선박건조 작업 시, 구명배 및 구명장구를 비치해야 한다.","물에 빠질 우려가 있는 장소에서는 구명구를 준비하고 점검해야 한다.","근로자는 구명장구를 착용하고, 비상시 대처방법을 숙지해야 한다.","구명장구는 사용 전 상태 점검을 필수적으로 해야 한다.","구명장구 및 구명배는 정기적으로 점검하여 사용할 수 있도록 유지해야 한다."]],
+["제48조(울타리의 설치)",["케틀, 호퍼, 피트 등의 위험 요소가 있는 장소에 울타리를 설치해야 한다.","울타리의 높이는 90cm 이상이어야 한다.","울타리는 근로자가 안전하게 작업을 진행할 수 있도록 충분히 튼튼하게 설치해야 한다.","울타리가 설치되지 않는 경우, 다른 방호조치를 취해야 한다.","울타리의 상태를 주기적으로 점검하여 안전을 확보해야 한다."]],
+["제49조(조명의 유지)",["높이 2미터 이상에서 작업할 때, 작업에 필요한 조명을 반드시 설치해야 한다.","조명은 근로자가 작업을 안전하게 수행할 수 있도록 충분한 밝기를 유지해야 한다.","조명의 위치와 상태는 주기적으로 점검하여, 작업 중 안전한 시야를 확보해야 한다.","조명 설비가 고장 난 경우 즉시 수리하거나 교체해야 한다.","비상 조명 설비를 설치하여 정전 시에도 안전한 작업이 가능하도록 해야 한다."]]];
+var pick=[0,1,2,0,1,2,0,1];
+function mon(){return""}
+function txt(a,i){var v=pick[a];if(v===-1)return"해당없음";if(v==="x")return document.getElementById("ct"+a).value||"";return A[a][1][v].replace(/\{M\}/g,mon())}
+function build(){var h="";A.forEach(function(a,k){h+='<div class="art"><b>- '+a[0]+'</b><select id="s'+k+'">';
+  a[1].forEach(function(t,j){h+='<option value="'+j+'">'+(j+1)+'. '+t.replace(/\{M\}/g,mon())+'</option>'});
+  h+='<option value="-1">해당없음</option><option value="x">직접 입력 (예시 외 내용)</option></select><input type="text" id="ct'+k+'" class="w" style="display:none" placeholder="직접 입력"><div class="pt" id="o'+k+'"></div></div>'});
+  $("arts").innerHTML=h;A.forEach(function(a,k){var s=$("s"+k);s.value=String(pick[k]);s.value=String(pick[k]);
+   s.onchange=function(){pick[k]=(s.value==="x"||s.value==="-1")?(s.value==="x"?"x":-1):+s.value;$("ct"+k).style.display=pick[k]==="x"?"block":"none";out()};$("ct"+k).oninput=out});out()}
+function out(){A.forEach(function(a,k){$("o"+k).textContent=": "+txt(k)})}
+
+
+build();
+/* 일시 연동 */
+function p2(n){return("0"+n).slice(-2)}
+function tmFix(v){v=v.replace(/[^0-9:]/g,"");var m=/^(\d{1,2}):?(\d{2})$/.exec(v)||/^(\d{1,2})$/.exec(v);if(!m)return null;var hh=+m[1],mm=m[2]?+m[2]:0;if(hh>23||mm>59)return null;return p2(hh)+":"+p2(mm)}
+["ms","me"].forEach(function(id){$(id).addEventListener("input",function(){var v=this.value.replace(/[^0-9]/g,"");if(v.length>2)this.value=v.slice(0,2)+":"+v.slice(2,4);else this.value=v;chk()});
+ $(id).addEventListener("blur",function(){var f=tmFix(this.value);this.value=f||"";chk()})});
+var mdTouched=false;$("md").addEventListener("change",function(){mdTouched=true;chk()});
+function wd(d){return["일","월","화","수","목","금","토"][new Date(d+"T00:00").getDay()]}
+function kd(d){var q=d.split("-");return q[0]+". "+(+q[1])+". "+(+q[2])+". ("+wd(d)+")"}
+function chk(){var pd=$("pd").value,H1=$("ph1").value,H2=$("ph2").value,h1=+H1,h2=+H2,e="",ok="";
+ var pe="";if(H1!==""&&H2!==""&&h2<=h1)pe="종료 시각은 시작 시각보다 늦어야 합니다.";$("pe").textContent=pe;
+ $("ppo").textContent=pd?(pd.split("-")[0]+"년 "+(+pd.split("-")[1])+"월 "+(+pd.split("-")[2])+"일  "+(H1!==""?H1+"시":"   ")+" 부터  "+(H2!==""?H2+"시":"   ")+" 까지"):"";
+ var md=$("md").value,ms=tmFix($("ms").value),me=tmFix($("me").value);
+ $("mpo").textContent=md&&ms&&me?kd(md)+"  "+ms+" ~ "+me:"";
+ if(!md||!ms||!me)e="회의 일시를 입력하세요.";
+ else if(me<=ms)e="회의 종료 시각은 시작 시각보다 늦어야 합니다.";
+ else if(pd&&H1!==""&&(md+"T"+me)>(pd+"T"+p2(h1)+":00"))e="회의는 허가 기간 시작("+pd.replace(/-/g,".")+" "+p2(h1)+":00)보다 이전이어야 합니다. 일시를 수정하세요.";
+ else if(pd&&H1!=="")ok="허가 기간보다 이전입니다.";
+ $("me2").className="err"+(ok?" ok":"");$("me2").textContent=e||ok}
+$("pd").addEventListener("change",function(){if(!mdTouched){$("md").value=$("pd").value;$("ms").value="10:00";$("me").value="10:30"}chk()});
+["ph1","ph2"].forEach(function(id){$(id).addEventListener("change",chk)});
+/* 작업구역 자동 */
+var zTouched=false;function zone(){if(!zTouched)$("zone").value=($("area").value+" "+$("place").value).trim()}
+$("zone").addEventListener("input",function(){zTouched=true});$("area").addEventListener("input",zone);$("place").addEventListener("input",zone);zone();
+var t=new Date(),td=t.getFullYear()+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate());$("pd").value=td;$("md").value=td;
+/* 입력칸 자동 높이 */
+function grow(e){e.style.height="auto";e.style.height=Math.max(e.scrollHeight+2,e.dataset.min|0)+"px"}
+[].forEach.call(document.querySelectorAll("textarea"),function(t){t.dataset.min=t.offsetHeight;t.addEventListener("input",function(){grow(t)})});
+window.addEventListener("beforeprint",function(){[].forEach.call(document.querySelectorAll("textarea"),function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})});
+function pr(m){document.body.className=m||"";setTimeout(function(){window.print()},50)}
+$("pa").onclick=function(){pr("")};$("pb").onclick=function(){pr("only1")};$("pc").onclick=function(){pr("only2")};
+window.addEventListener("afterprint",function(){document.body.className=""});
+chk();
+</script>
+</body>
+</html>

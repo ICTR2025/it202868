@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화기작업 허가서 작성</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#e9ecf1;--tx:#111;--mu:#5b6573;--ac:#1f5fbf;--bd:#222;--er:#c62828}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1f26;--mu:#a5afbd;--ac:#7aaaf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#111;font:14px/1.5 "함초롬바탕","HCR Batang","Batang","바탕","Noto Serif KR",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1320px;margin:0 auto;padding:12px 14px 0;color:var(--tx);font-family:"Malgun Gothic",sans-serif}
+.top .ban{background:#fff8c5;border:1px solid #e0c200;border-radius:8px;padding:8px 12px;font-size:13px;color:#222}
+.top .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0;color:var(--mu);font-size:13px}.top a{color:var(--ac)}.top button{cursor:pointer}
+.top button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--ac);background:transparent;color:var(--ac)}
+.sheets{max-width:1320px;margin:12px auto 30px;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:16px;align-items:start}
+.sheet{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:26px 30px 24px;min-height:760px;color:#111}
+.sheet h1{font-size:24px;letter-spacing:.2em;text-align:center;margin:0 0 14px;font-weight:700}
+.sheet table{border-collapse:collapse;width:100%}
+.sheet td,.sheet th{border:1px solid #222;padding:3px 6px;vertical-align:middle;font-weight:400}
+.sheet th{background:#efefef;text-align:center;white-space:nowrap}
+.sheet input[type=text],.sheet input[type=date],.sheet select,.sheet textarea{font:inherit;color:#111;background:#f3f7ff;border:1px solid #9fb4d6;border-radius:3px;padding:2px 4px;max-width:100%}
+.sheet input.w{width:100%}.sheet textarea{width:100%;min-height:54px}
+.sheet .blank{display:inline-block;min-width:90px;border-bottom:1px dashed #999;color:#888;font-size:11px;text-align:center;font-family:"Malgun Gothic",sans-serif}
+.c{text-align:center}.chk{width:17px;height:17px;vertical-align:middle;accent-color:#111}
+.chk.o{border-radius:50%}
+input.o{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1.5px solid #111;border-radius:50%;vertical-align:middle;background:#fff;margin:0}
+input.o:checked{background:radial-gradient(#111 45%,#fff 50%)}
+.sm{font-size:12px;color:#555;font-family:"Malgun Gothic",sans-serif}
+.hh{width:56px}
+.art{margin:7px 0 0}.art b{font-weight:700}
+.art select{display:block;width:100%;margin:2px 0;font-size:12.5px;font-family:"Malgun Gothic",sans-serif}
+.art .pt{margin:1px 0 0 14px;min-height:20px}
+.err{color:var(--er);font-size:12px;font-family:"Malgun Gothic",sans-serif;min-height:16px}
+.ok{color:#2e7d32}
+.tm{width:58px;text-align:center}
+.sg td{height:30px;padding:2px}.sg input{padding:1px 3px;text-align:center}
+.pre td{height:26px}
+.po{display:none}
+@media print{
+ @page{size:A4;margin:11mm 12mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}
+ .top,.scr,.err,.sm.scr{display:none!important}
+ .po{display:inline}
+ .sheets{display:block;margin:0;padding:0;max-width:none}
+ .sheet{box-shadow:none;padding:0;min-height:0;width:100%;break-after:page;page-break-after:always;font-size:10pt;line-height:1.35}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ body.only1 #p2,body.only2 #p1{display:none!important}
+ .sheet h1{font-size:21pt;margin:0 0 8px}
+ .sheet td,.sheet th{padding:1px 5px}
+ .sheet input:not(.chk):not(.o),.sheet textarea{border:0!important;background:none!important;padding:0!important;font-size:inherit;border-radius:0;resize:none;overflow:hidden}
+ .sheet input::placeholder,.sheet textarea::placeholder{color:transparent}
+ .sheet input.w{width:100%}
+ .sheet select{display:none}
+ .art select,.art input.w[id^=ct]{display:none}
+ .sheet .blank{border-bottom:0;color:transparent;min-width:70px}
+ .sg input{text-align:center}
+ .tm{width:auto}
+}
+</style>
+
+<div class="top">
+ <div class="bar"><b style="font-size:16px;color:var(--tx)">화기작업 허가서 작성</b><button id="pa" type="button">허가서 + 회의 인쇄</button><button id="pb" type="button">허가서만 인쇄</button><button id="pc" type="button">회의만 인쇄</button><a href="index.html">일지 화면으로</a></div>
+ <div class="bar">푸른 칸에 입력한 뒤 인쇄하세요. 입력 내용은 저장되지 않으므로 새로고침하면 지워집니다. 점선 칸(허가번호·허가일자 등)은 인쇄 후 손으로 적습니다. 인쇄 창에서 용지 A4, 배율 100%, 머리글·바닥글 끄기로 설정하세요.</div>
+</div>
+
+<div class="sheets">
+<!-- ===== 허가서 ===== -->
+<section class="sheet" id="p1">
+ <h1>화기작업 허가서</h1>
+ <table style="margin-bottom:6px">
+  <tr><td style="width:50%">허가번호 : <span class="blank">인쇄 후 기재</span></td><td>허가일자 : <span class="blank">인쇄 후 기재</span></td></tr>
+  <tr><td colspan="2">신 청 인 : <input type="text" id="team" placeholder="팀명" style="width:120px"> &nbsp;직책 <input type="text" style="width:70px"> &nbsp;성명 <input type="text" style="width:80px"> (서명)</td></tr>
+  <tr><td colspan="2">작업허가기간 : <span class="scr"><input type="date" id="pd"> &nbsp;<select id="ph1" class="hh"></select> 시 부터 <select id="ph2" class="hh"></select> 시 까지</span><span class="po" id="ppo"></span>
+   <div class="err" id="pe"></div></td></tr>
+  <tr><td colspan="2">작업지역 : <input type="text" id="area" class="w" style="width:calc(100% - 75px)"></td></tr>
+  <tr><td colspan="2">작업장소 : <input type="text" id="place" class="w" style="width:calc(100% - 75px)"></td></tr>
+  <tr><td colspan="2"><b>작 업 내 용</b><textarea id="work"></textarea></td></tr>
+ </table>
+ <table style="margin-bottom:6px">
+  <tr><th colspan="2">관련작업 허가(첨부서류)</th></tr>
+  <tr><td>o 밀폐공간출입허가</td><td class="c" style="width:60px"><input type="checkbox" class="chk"></td></tr>
+  <tr><td>o 고소작업허가</td><td class="c"><input type="checkbox" class="chk"></td></tr>
+  <tr><td>o 정전작업(작업계획서)</td><td class="c"><input type="checkbox" class="chk"></td></tr>
+ </table>
+ <div class="sm" style="margin:-2px 0 6px">※ 해당하는 경우 체크표시 ☑</div>
+ <table id="sf">
+  <tr><th>안전조치 요구사항</th><th style="width:64px">필요 □</th><th style="width:64px">확인 ○</th></tr>
+ </table>
+ <div class="sm" style="margin:2px 0 6px">* 필요한 부분에 ☑ 표시, 확인은 ○ 표시</div>
+ <table>
+  <tr><td style="height:60px;width:80px" class="c"><b>특별<br>요구<br>사항</b></td><td><textarea style="height:54px"></textarea></td></tr>
+  <tr><td colspan="2" class="pre" style="line-height:2">작업완료확인 : <span class="blank">인쇄 후 기재</span> &nbsp; 완료시간 : <span class="blank">인쇄 후 기재</span> &nbsp; 확 인 자 : <span class="blank">인쇄 후 기재</span><div style="display:flex;gap:6px;align-items:flex-start;margin-top:4px"><span style="white-space:nowrap;padding-top:3px">작 업 자 :</span><textarea id="workers" style="min-height:44px" placeholder="여러 명이면 쉼표(,)나 줄바꿈으로 구분"></textarea></div></td></tr>
+  <tr><td colspan="2" style="line-height:1.9">(승인자) 부서 <b>귤현기지지원팀</b> &nbsp; 직급(위) <b>팀장</b> &nbsp; 성명 <b>이 성 훈</b> (서명)<br>(관련부서 협조자) 부서 <input type="text" style="width:90px"> 직급(위) <input type="text" style="width:60px"> 성명 <input type="text" style="width:70px"> (서명)</td></tr>
+ </table>
+</section>
+
+<!-- ===== 회의 ===== -->
+<section class="sheet" id="p2">
+ <h1>화기작업 허가 신청 회의</h1>
+ <table>
+  <tr><th style="width:80px">일 시</th><td><span class="scr"><input type="date" id="md"> &nbsp;<input type="text" class="tm" id="ms" value="10:00" maxlength="5" inputmode="numeric"> ~ <input type="text" class="tm" id="me" value="10:30" maxlength="5" inputmode="numeric"></span><span class="po" id="mpo"></span>
+   <div class="err" id="me2"></div></td></tr>
+  <tr><th>장 소</th><td><input type="text" class="w" value="종합관리동 4층 사무실"></td></tr>
+  <tr><th>회의내용</th><td>
+   <div style="font-weight:700">산업안전보건기준에 관한 규칙 제239조~245조에 관한 사항</div>
+   <div class="sm scr" style="margin:2px 0">화재감시자 성명 <input type="text" id="mon" style="width:90px"> (제241조의2 문구에 자동 반영)</div>
+   <div id="arts"></div>
+  </td></tr>
+  <tr><th>작업구역</th><td><input type="text" class="w" id="zone"></td></tr>
+ </table>
+ <table class="sg" style="margin-top:8px;table-layout:fixed"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:14%"><col style="width:12%"><col style="width:9%"><col style="width:15%"><col style="width:14%"><col style="width:12%"></colgroup><tr><th colspan="8">서 명 부</th></tr>
+  <tr><th>연번</th><th>직위</th><th>성명</th><th>서명</th><th>연번</th><th>직위</th><th>성명</th><th>서명</th></tr>
+ </table>
+</section>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+/* 허가서 안전조치 16개 */
+var SF=["작업구역 설정(출입경고 표지)","비산불티차단막 설치","가스농도 측정","정전/잠금/표지부착","밸브차단 및 차단표지부착","환기장비","명판설치 및 표지부착","조명장비","용기개방 및 압력방출","소 화 기","위험물질방출 및 처리","안전장구","용기내부 세정 및 처리","안전교육","불활성가스 치환 및 환기","운전요원의 입회"];
+var on={3:1,5:1,9:1,11:1};
+SF.forEach(function(t,i){var r=document.createElement("tr");r.innerHTML='<td>o '+t+'</td><td class="c"><input type="checkbox" class="chk"'+''+'></td><td class="c"><input type="checkbox" class="o"></td>';$("sf").appendChild(r)});
+/* 시 선택 */
+["ph1","ph2"].forEach(function(id){var o=document.createElement("option");o.value="";o.textContent="--";$(id).appendChild(o)});
+for(var h=0;h<24;h++){var s=("0"+h).slice(-2);["ph1","ph2"].forEach(function(id){var o=document.createElement("option");o.value=h;o.textContent=s;$(id).appendChild(o)})}
+
+/* 서명부 */
+var sg=document.querySelector(".sg");for(var i=1;i<=5;i++){var r=document.createElement("tr");var I='<input type="text" class="w" style="border-color:#9fb4d6">';r.innerHTML='<td class="c">'+i+'</td><td>'+I+'</td><td>'+I+'</td><td></td><td class="c">'+(i+5)+'</td><td>'+I+'</td><td>'+I+'</td><td></td>';sg.appendChild(r)}
+/* 회의 내용 목록 */
+var A=[
+["제239조(위험물이 있는 장소에서 화기 등의 사용 금지)",["위험물이 있는 장소에서는 불꽃, 아크, 고온 발생 기계 사용 금지.","화기 작업 전 위험물질의 존재 여부를 반드시 확인.","위험물질 주변에서 작업할 때는 화기 사용 금지.","화기 작업 전 현장에 대한 안전 점검 필수.","위험물질 근처에서 작업 중 화기 발견 시 즉시 작업 중지."]],
+["제240조(유류 등이 있는 배관이나 용기의 용접 등)",["유류가 포함된 배관의 용접 작업 전 유류를 완전히 제거.","용접 작업 전 반드시 가연성 물질 점검 후 작업 진행.","화기 사용 전 배관 내 잔여 물질을 제거해야 한다.","용접 작업 시 불꽃 방지 덮개 또는 방화포 사용.","유류 배관 용접 후 반드시 환기 및 점검을 실시하여 안전 확인."]],
+["제241조(화재위험작업 시의 준수사항)",["화재위험작업 시 작업 준비 및 절차를 명확히 수립.","작업 전 현장의 가연성 물질 및 위험물 사용 현황을 파악.","화기작업 시 인근 가연성 물질에 대한 방호 조치를 취함.","소화기구 및 방화포 등 화재 예방 장비를 현장에 배치.","작업 전 화재 예방 교육과 피난 교육을 반드시 실시."]],
+["제241조의2(화재감시자)",["화재감시자 {M} 지정.","작업 반경 11미터 이내 가연성 물질 여부 점검.","화재 발생 시 대피 유도 및 근로자 안전 확보.","화재감시자({M})에게 화재 예방 장비 및 대피 장비 지급.","화재감시자({M})는 화기 작업 중 발생할 수 있는 위험을 모니터링."]],
+["제242조(화기사용 금지)",["화재 또는 폭발 위험이 있는 장소에서 화기 사용을 금지.","위험물질이 있는 장소에서는 화기의 사용을 엄격히 제한.","화기 사용 전 해당 장소의 위험 요소를 분석하고 평가.","화기 사용이 불가피할 경우, 적절한 방호조치 및 안전 절차 준수.","화기 사용 후 현장 점검을 통해 불꽃 잔여물 확인 및 처리."]],
+["제243조(소화설비)",["화재 위험이 있는 장소에 소화설비를 필수적으로 설치.","소화설비는 현장에 맞게 적절히 선택하고 정기적으로 점검.","화학설비가 있는 장소에도 소화설비를 반드시 구비.","소화설비 작동 테스트를 정기적으로 실시하여 비상시 사용 가능하게 유지.","소화설비를 설치한 후, 직원에게 화재 발생 시 대처 방법 교육."]],
+["제244조(방화조치)",["화로, 가열로, 가열장치, 소각로, 철제굴뚝, 그 밖에 화재를 일으킬 위험이 있는 설비 및 건축물과 그 밖에 인화성 액체와의 사이에는 방화에 필요한 안전거리를 유지."]],
+["제245조(화기사용 장소의 화재 방지)",["화기를 사용한 사람은 불티가 남지 않도록 뒤처리."]]];
+var pick=[0,1,2,0,0,0,0,0];
+function mon(){return $("mon").value.trim()||"＿＿＿＿"}
+function txt(a,i){var v=pick[a];if(v===-1)return"해당없음";if(v==="x")return document.getElementById("ct"+a).value||"";return A[a][1][v].replace(/\{M\}/g,mon())}
+function build(){var h="";A.forEach(function(a,k){h+='<div class="art"><b>- '+a[0]+'</b><select id="s'+k+'">';
+  a[1].forEach(function(t,j){h+='<option value="'+j+'">'+(j+1)+'. '+t.replace(/\{M\}/g,mon())+'</option>'});
+  h+='<option value="-1">해당없음</option><option value="x">직접 입력 (예시 외 내용)</option></select><input type="text" id="ct'+k+'" class="w" style="display:none" placeholder="직접 입력"><div class="pt" id="o'+k+'"></div></div>'});
+  $("arts").innerHTML=h;A.forEach(function(a,k){var s=$("s"+k);s.value=String(pick[k]);s.value=String(pick[k]);
+   s.onchange=function(){pick[k]=(s.value==="x"||s.value==="-1")?(s.value==="x"?"x":-1):+s.value;$("ct"+k).style.display=pick[k]==="x"?"block":"none";out()};$("ct"+k).oninput=out});out()}
+function out(){A.forEach(function(a,k){$("o"+k).textContent=": "+txt(k)})}
+pick[6]=-1;pick[7]=0;
+$("mon").oninput=function(){var keep=pick.slice();var sel=A.map(function(a,k){return $("s"+k).value});build();A.forEach(function(a,k){$("s"+k).value=sel[k];})};
+build();
+/* 일시 연동 */
+function p2(n){return("0"+n).slice(-2)}
+function tmFix(v){v=v.replace(/[^0-9:]/g,"");var m=/^(\d{1,2}):?(\d{2})$/.exec(v)||/^(\d{1,2})$/.exec(v);if(!m)return null;var hh=+m[1],mm=m[2]?+m[2]:0;if(hh>23||mm>59)return null;return p2(hh)+":"+p2(mm)}
+["ms","me"].forEach(function(id){$(id).addEventListener("input",function(){var v=this.value.replace(/[^0-9]/g,"");if(v.length>2)this.value=v.slice(0,2)+":"+v.slice(2,4);else this.value=v;chk()});
+ $(id).addEventListener("blur",function(){var f=tmFix(this.value);this.value=f||"";chk()})});
+var mdTouched=false;$("md").addEventListener("change",function(){mdTouched=true;chk()});
+function wd(d){return["일","월","화","수","목","금","토"][new Date(d+"T00:00").getDay()]}
+function kd(d){var q=d.split("-");return q[0]+". "+(+q[1])+". "+(+q[2])+". ("+wd(d)+")"}
+function chk(){var pd=$("pd").value,H1=$("ph1").value,H2=$("ph2").value,h1=+H1,h2=+H2,e="",ok="";
+ var pe="";if(H1!==""&&H2!==""&&h2<=h1)pe="종료 시각은 시작 시각보다 늦어야 합니다.";$("pe").textContent=pe;
+ $("ppo").textContent=pd?(pd.split("-")[0]+"년 "+(+pd.split("-")[1])+"월 "+(+pd.split("-")[2])+"일  "+(H1!==""?H1+"시":"   ")+" 부터  "+(H2!==""?H2+"시":"   ")+" 까지"):"";
+ var md=$("md").value,ms=tmFix($("ms").value),me=tmFix($("me").value);
+ $("mpo").textContent=md&&ms&&me?kd(md)+"  "+ms+" ~ "+me:"";
+ if(!md||!ms||!me)e="회의 일시를 입력하세요.";
+ else if(me<=ms)e="회의 종료 시각은 시작 시각보다 늦어야 합니다.";
+ else if(pd&&H1!==""&&(md+"T"+me)>(pd+"T"+p2(h1)+":00"))e="회의는 허가 기간 시작("+pd.replace(/-/g,".")+" "+p2(h1)+":00)보다 이전이어야 합니다. 일시를 수정하세요.";
+ else if(pd&&H1!=="")ok="허가 기간보다 이전입니다.";
+ $("me2").className="err"+(ok?" ok":"");$("me2").textContent=e||ok}
+$("pd").addEventListener("change",function(){if(!mdTouched){$("md").value=$("pd").value;$("ms").value="10:00";$("me").value="10:30"}chk()});
+["ph1","ph2"].forEach(function(id){$(id).addEventListener("change",chk)});
+/* 작업구역 자동 */
+var zTouched=false;function zone(){if(!zTouched)$("zone").value=($("area").value+" "+$("place").value).trim()}
+$("zone").addEventListener("input",function(){zTouched=true});$("area").addEventListener("input",zone);$("place").addEventListener("input",zone);zone();
+var t=new Date(),td=t.getFullYear()+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate());$("pd").value=td;$("md").value=td;
+/* 입력칸 자동 높이 */
+function grow(e){e.style.height="auto";e.style.height=Math.max(e.scrollHeight+2,e.dataset.min|0)+"px"}
+[].forEach.call(document.querySelectorAll("textarea"),function(t){t.dataset.min=t.offsetHeight;t.addEventListener("input",function(){grow(t)})});
+window.addEventListener("beforeprint",function(){[].forEach.call(document.querySelectorAll("textarea"),function(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"})});
+function pr(m){document.body.className=m||"";setTimeout(function(){window.print()},50)}
+$("pa").onclick=function(){pr("")};$("pb").onclick=function(){pr("only1")};$("pc").onclick=function(){pr("only2")};
+window.addEventListener("afterprint",function(){document.body.className=""});
+chk();
+</script>
+</body>
+</html>
