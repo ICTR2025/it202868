@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "돋움",Dotum,"Malgun Gothic",sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:6px 0 2px}
-.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.sub{color:var(--mu);font-size:12px;margin-bottom:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:12px 0}
 h2{font-size:15px;margin:0 0 8px;color:var(--ac)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
@@ -480,8 +480,9 @@ async function loadNames(){
 
 var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함)\n- 고소작업(높이 2m 이상)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
 var NT={text:NOTICE_DEF,files:[]};
+function fmt(l){return esc(l).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\^\^(.+?)\^\^/g,'<span style="font-size:16px">$1</span>').replace(/~~(.+?)~~/g,'<span style="font-size:11px">$1</span>')}
 function renderNotice(){
- var h="";NT.text.split("\n").forEach(function(l){l=l.replace(/\s+$/,"");if(!l.trim())return;h+=l.trim().charAt(0)==="★"?"<b>"+esc(l)+"</b>":"<p>"+esc(l)+"</p>"});
+ var h="";NT.text.split("\n").forEach(function(l){l=l.replace(/\s+$/,"");if(!l.trim())return;h+=l.trim().charAt(0)==="★"?"<b>"+fmt(l)+"</b>":"<p>"+fmt(l)+"</p>"});
  if(NT.files&&NT.files.length){h+='<div class="nf"><b>안전보건 양식 (클릭하면 다운로드)</b>';NT.files.forEach(function(f){h+='<a data-id="'+esc(f.id)+'">📎 '+esc(f.name)+'</a>'});h+="</div>"}
  $("nt").innerHTML=h}
 $("nt").addEventListener("click",async function(e){var a=e.target.closest("a[data-id]");if(!a)return;
