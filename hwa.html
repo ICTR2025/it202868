@@ -48,7 +48,7 @@ table{border-collapse:collapse;table-layout:fixed}
 .mt .ct{text-align:center;vertical-align:middle}
 .mtt{font:bold 21pt/1.4 var(--myj);text-align:center;text-decoration:underline;margin:0 0 5.5mm}
 .art.na>div:first-child{opacity:.4}.art{margin:0}.art .pt2{white-space:pre-wrap;margin:0}
-.art select{display:block;margin:.5mm 0 1mm;width:100%}
+.art select{display:block;margin:.5mm 0 1.2mm;width:100%;height:7mm;font:12pt/1.2 var(--myj);padding:0 1mm}.art input.scr{font-size:12pt;height:7mm}
 .mapw{position:relative;display:inline-block;line-height:0;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 .mapw img{display:block;width:81.2mm;height:auto}
 .mk{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border:.6mm solid #e00;border-radius:50%;cursor:pointer;box-sizing:border-box}.mk.dr{pointer-events:none}
@@ -59,6 +59,7 @@ table{border-collapse:collapse;table-layout:fixed}
 body{background:#fff}
 .scr,.err{display:none!important}
 .po{display:inline}
+.pt2.po{display:block}
 .sheets{display:block;margin:0;padding:0;max-width:none;gap:0}
 .sheet{padding-bottom:0!important;zoom:1!important;box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;break-after:page;page-break-after:always}
 .sheet:last-child{break-after:auto;page-break-after:auto}
@@ -75,6 +76,7 @@ body.pm *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.pm body{background:#fff}
 body.pm .scr,body.pm .err{display:none!important}
 body.pm .po{display:inline}
+body.pm .pt2.po{display:block}
 body.pm .sheets{display:block;margin:0;padding:0;max-width:none;gap:0}
 body.pm .sheet{padding-bottom:0!important;zoom:1!important;box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;break-after:page;page-break-after:always}
 body.pm .sheet:last-child{break-after:auto;page-break-after:auto}
@@ -108,7 +110,7 @@ function rep(t){return t.replace(/\{M\}/g,monv())}
 function txt(k){var v=pick[k];if(v===-1)return"해당없음";if(v==="x")return $("ct"+k).value||"";return rep(A[k][1][v])}
 function build(){var h="";A.forEach(function(a,k){h+='<div class="art"><div>- '+a[0]+'</div><select class="scr" id="s'+k+'">';
  a[1].forEach(function(t,j){h+='<option value="'+j+'">'+(j+1)+'. '+rep(t)+'</option>'});
- h+='<option value="-1">해당없음</option><option value="x">직접 입력 (예시 외 내용)</option></select><input type="text" id="ct'+k+'" class="scr" style="display:none;width:100%" placeholder="직접 입력"><div class="pt2" id="o'+k+'"></div></div>'});
+ h+='<option value="-1">해당없음</option><option value="x">직접 입력 (예시 외 내용)</option></select><input type="text" id="ct'+k+'" class="scr" style="display:none;width:100%" placeholder="직접 입력"><div class="pt2 po" id="o'+k+'"></div></div>'});
  $("arts").innerHTML=h;A.forEach(function(a,k){var s=$("s"+k);s.value=String(pick[k]);
   s.onchange=function(){pick[k]=s.value==="x"?"x":+s.value;var c=$("ct"+k);c.style.display=pick[k]==="x"?"block":"none";out()};$("ct"+k).oninput=out});out()}
 function out(){A.forEach(function(a,k){$("o"+k).textContent="  : "+txt(k);$("o"+k).parentNode.classList.toggle("na",pick[k]===-1)})}
