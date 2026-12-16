@@ -58,10 +58,15 @@ details.card summary{cursor:pointer}
  input,textarea{border:0;background:transparent;color:#000;padding:0}textarea{min-height:0}
  h2{color:#000}th{background:#eee}
 }
+#nt{background:#fff8c5;border:1.5px solid #e0c200;border-radius:10px;padding:12px 14px;color:#222;margin:12px 0;font-size:13.5px;line-height:1.55}
+#nt b{display:block;margin-top:10px}#nt b:first-child{margin-top:0}#nt p{margin:2px 0}
+#nt .nf{margin-top:12px;padding-top:8px;border-top:1px dashed #d8bd00}#nt .nf a{display:block;color:#0b4fb3;text-decoration:underline;cursor:pointer;margin:3px 0;word-break:break-all}
+@media(min-width:1500px){#nt{position:fixed;top:70px;left:calc(50% + 466px);width:270px;max-height:calc(100vh - 90px);overflow:auto;margin:0}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app" style="display:none">
+<aside id="nt" class="noprint" aria-label="안전보건 공지"></aside>
 <div class="row noprint" style="justify-content:space-between"><h1>일일업무일지 작성 도우미</h1><div class="row"><span id="st" class="note"></span><button class="g" id="adm" type="button">관리자</button></div></div>
 <div class="card noprint" id="admbox" style="display:none"><b>관리자 로그인</b>
  <form id="admf"><div class="row"><label style="width:70px">이메일</label><input id="adme" type="email" autocomplete="username" required style="flex:1"></div>
@@ -463,6 +468,7 @@ async function loadLists(){
  await loadNames();
  await loadHol();
  await loadWT();
+ await loadNotice();
 }
 async function loadNames(){
  try{var r=await sb.from("settings").select("value").eq("key","names").maybeSingle();if(r.error)throw r.error;
@@ -471,6 +477,28 @@ async function loadNames(){
  catch(e){}
  buildAl();
 }
+
+var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함)\n- 고소작업(높이 2m 이상)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
+var NT={text:NOTICE_DEF,files:[]};
+function renderNotice(){
+ var h="";NT.text.split("\n").forEach(function(l){l=l.trim();if(!l)return;h+=l.charAt(0)==="★"?"<b>"+esc(l)+"</b>":"<p>"+esc(l)+"</p>"});
+ if(NT.files&&NT.files.length){h+='<div class="nf"><b>안전보건 양식 (클릭하면 다운로드)</b>';NT.files.forEach(function(f){h+='<a data-id="'+esc(f.id)+'">📎 '+esc(f.name)+'</a>'});h+="</div>"}
+ $("nt").innerHTML=h}
+$("nt").addEventListener("click",async function(e){var a=e.target.closest("a[data-id]");if(!a)return;
+ var old=a.textContent;a.textContent="불러오는 중…";
+ try{var r=await sb.from("settings").select("value").eq("key","nf_"+a.dataset.id).maybeSingle();if(r.error)throw r.error;
+  var v=r.data&&r.data.value;if(!v||!v.data)throw new Error("파일을 찾을 수 없습니다");
+  var bin=atob(v.data),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([u],{type:v.type||"application/octet-stream"})),dl=document.createElement("a");
+  dl.href=url;dl.download=v.name||"download";document.body.appendChild(dl);dl.click();dl.remove();setTimeout(function(){URL.revokeObjectURL(url)},10000)}
+ catch(x){alert("파일을 열지 못했습니다: "+errMsg(x))}
+ a.textContent=old});
+async function loadNotice(){
+ try{var r=await sb.from("settings").select("value").eq("key","notice").maybeSingle();if(r.error)throw r.error;
+  var v=r.data&&r.data.value;if(v){if(typeof v.text==="string")NT.text=v.text;if(Array.isArray(v.files))NT.files=v.files}}
+ catch(e){}
+ renderNotice()}
+renderNotice();
 async function loadHol(){
  try{var r=await sb.from("settings").select("value").eq("key","holidays").maybeSingle();if(r.error)throw r.error;
   if(r.data&&Array.isArray(r.data.value))HOL_EXTRA=r.data.value.filter(function(x){return/^\d{4}-\d{2}-\d{2}$/.test(x)})}
