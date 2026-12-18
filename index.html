@@ -27,6 +27,8 @@ input.tm.bad{outline:2px solid #d33}
 input[readonly]{opacity:.75}
 .sm{width:80px}
 button,.btn{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button.b3{width:190px;height:34px;padding:0 6px;font-size:inherit;line-height:normal;border:1px solid var(--ac);text-align:center;white-space:nowrap}
+button.g.b3{font-size:inherit;line-height:normal;padding:0 6px;color:var(--ac)}
 button.g,.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac);padding:3px 8px;font-size:13px;line-height:1.2}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ov{overflow-x:auto}
@@ -59,7 +61,7 @@ details.card summary{cursor:pointer}
  h2{color:#000}th{background:#eee}
 }
 #nt{background:#fff8c5;border:1.5px solid #e0c200;border-radius:10px;padding:12px 14px;color:#222;margin:12px 0;font-size:13.5px;line-height:1.55}
-#nt b,#nt p{white-space:pre-wrap}#nt b{display:block;margin-top:10px}#nt b:first-child{margin-top:0}#nt p{margin:2px 0;font-size:12px;line-height:1.5}
+#nt b,#nt p{white-space:pre-wrap}#nt a.nl{color:#0b4fb3;text-decoration:underline;font-weight:700}#nt b{display:block;margin-top:10px}#nt b:first-child{margin-top:0}#nt p{margin:2px 0;font-size:12px;line-height:1.5}
 #nt .nf{margin-top:12px;padding-top:8px;border-top:1px dashed #d8bd00}#nt .nf a{display:block;font-size:12px;color:#0b4fb3;text-decoration:underline;cursor:pointer;margin:3px 0;word-break:break-all}
 @media(min-width:1500px){#nt{position:fixed;top:70px;left:calc(50% + 466px);width:270px;max-height:calc(100vh - 90px);overflow:auto;margin:0}}
 </style>
@@ -136,7 +138,7 @@ details.card summary{cursor:pointer}
 </div>
 
 
-<div class="row noprint"><button id="dl">인쇄용 파일 저장</button><button class="g" id="dsave" type="button" style="padding:7px 12px;font-size:inherit;line-height:normal">임시저장</button><span class="note" id="dsmsg"></span><div class="note" style="flex-basis:100%">※ ‘인쇄용 파일 저장’을 누르면 일일업무일지 양식의 파일이 저장됩니다. 파일을 열면 인쇄 창이 뜨며, 프린터 대신 ‘PDF로 저장’을 선택할 수도 있습니다.</div></div>
+<div class="row noprint"><button id="dl" class="b3" type="button">인쇄용 파일 저장</button><button id="dmon" class="b3" type="button">한 달치 인쇄용 파일 저장</button><button class="g b3" id="dsave" type="button">임시저장</button><span class="note" id="dsmsg"></span><div class="note" style="flex-basis:100%">※ ‘인쇄용 파일 저장’을 누르면 일일업무일지 양식의 파일이 저장됩니다. 파일을 열면 인쇄 창이 뜨며, 프린터 대신 ‘PDF로 저장’을 선택할 수도 있습니다.</div></div>
 </div>
 
 <div class="note noprint" style="text-align:center;margin:14px 0">화면 버전 2026-11-17 (로그인 없음)</div>
@@ -478,9 +480,9 @@ async function loadNames(){
  buildAl();
 }
 
-var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함)\n- 고소작업(높이 2m 이상)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
+var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함) [허가서 작성](hwa.html)\n- 고소작업(높이 2m 이상) [허가서 작성](gosu.html)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
 var NT={text:NOTICE_DEF,files:[]};
-function fmt(l){return esc(l).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\^\^(.+?)\^\^/g,'<span style="font-size:16px">$1</span>').replace(/~~(.+?)~~/g,'<span style="font-size:11px">$1</span>')}
+function fmt(l){return esc(l).replace(/\[([^\]]+)\]\(((?:https?:\/\/|[\w.\-\/]+\.html)[\w.\-\/:?=&#%]*)\)/g,'<a class="nl" href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\^\^(.+?)\^\^/g,'<span style="font-size:16px">$1</span>').replace(/~~(.+?)~~/g,'<span style="font-size:11px">$1</span>')}
 function renderNotice(){
  var h="";NT.text.split("\n").forEach(function(l){l=l.replace(/\s+$/,"");if(!l.trim())return;h+=l.trim().charAt(0)==="★"?"<b>"+fmt(l)+"</b>":"<p>"+fmt(l)+"</p>"});
  if(NT.files&&NT.files.length){h+='<div class="nf"><b>안전보건 양식 (클릭하면 다운로드)</b>';NT.files.forEach(function(f){h+='<a data-id="'+esc(f.id)+'">📎 '+esc(f.name)+'</a>'});h+="</div>"}
@@ -577,6 +579,7 @@ async function exportMonth(m){
   msg.textContent=rows.length+"일치를 저장했습니다. 파일을 열어 PDF로 저장하세요."}
  catch(e){msg.textContent="실패: "+errMsg(e)}
  finally{QO=null;cur=sv.cur;rec=sv.rec;photo=sv.photo}};
+$("dmon").onclick=function(){var m=String(cur||"").slice(0,7);if(!/^\d{4}-\d{2}$/.test(m)){alert("일자를 먼저 선택해 주세요.");return}exportMonth(m)};
 $("dsave").onclick=async function(){
  var m=$("dsmsg");m.textContent="저장 중…";
  if(conflict){m.textContent="저장되지 않았습니다. 위 안내에서 ‘최신 내용 불러오기’를 확인하세요.";return}
