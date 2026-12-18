@@ -59,7 +59,7 @@ details.card summary{cursor:pointer}
  h2{color:#000}th{background:#eee}
 }
 #nt{background:#fff8c5;border:1.5px solid #e0c200;border-radius:10px;padding:12px 14px;color:#222;margin:12px 0;font-size:13.5px;line-height:1.55}
-#nt b,#nt p{white-space:pre-wrap}#nt a.nl{color:#0b4fb3;text-decoration:underline;font-weight:700}#nt b{display:block;margin-top:10px}#nt b:first-child{margin-top:0}#nt p{margin:2px 0;font-size:12px;line-height:1.5}
+#nt b,#nt p{white-space:pre-wrap}#nt b{display:block;margin-top:10px}#nt b:first-child{margin-top:0}#nt p{margin:2px 0;font-size:12px;line-height:1.5}
 #nt .nf{margin-top:12px;padding-top:8px;border-top:1px dashed #d8bd00}#nt .nf a{display:block;font-size:12px;color:#0b4fb3;text-decoration:underline;cursor:pointer;margin:3px 0;word-break:break-all}
 @media(min-width:1500px){#nt{position:fixed;top:70px;left:calc(50% + 466px);width:270px;max-height:calc(100vh - 90px);overflow:auto;margin:0}}
 </style>
@@ -478,9 +478,9 @@ async function loadNames(){
  buildAl();
 }
 
-var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함) [허가서 작성](hwa.html)\n- 고소작업(높이 2m 이상) [허가서 작성](gosu.html)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
+var NOTICE_DEF="★ 작업 전 허가서 발급\n- 밀폐공간\n- 화기작업(아크용접 작업 포함)\n- 고소작업(높이 2m 이상)\n\n★ 작업계획서 작성해야하는 작업\n- 차량계 하역 운반기계 등을 사용하는 경우(구내운반차, 화물자동차, 고소작업대, 지게차 등)\n- 전기작업(전압이 50V를 넘거나 전기에너지 250VA를 넘는 경우)\n- 중량물 취급 작업(주로 부피가 크고 무게가 나가는 중량물의 운반 작업을 지칭)";
 var NT={text:NOTICE_DEF,files:[]};
-function fmt(l){return esc(l).replace(/\[([^\]]+)\]\(((?:https?:\/\/|[\w.\-\/]+\.html)[\w.\-\/:?=&#%]*)\)/g,'<a class="nl" href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\^\^(.+?)\^\^/g,'<span style="font-size:16px">$1</span>').replace(/~~(.+?)~~/g,'<span style="font-size:11px">$1</span>')}
+function fmt(l){return esc(l).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\^\^(.+?)\^\^/g,'<span style="font-size:16px">$1</span>').replace(/~~(.+?)~~/g,'<span style="font-size:11px">$1</span>')}
 function renderNotice(){
  var h="";NT.text.split("\n").forEach(function(l){l=l.replace(/\s+$/,"");if(!l.trim())return;h+=l.trim().charAt(0)==="★"?"<b>"+fmt(l)+"</b>":"<p>"+fmt(l)+"</p>"});
  if(NT.files&&NT.files.length){h+='<div class="nf"><b>안전보건 양식 (클릭하면 다운로드)</b>';NT.files.forEach(function(f){h+='<a data-id="'+esc(f.id)+'">📎 '+esc(f.name)+'</a>'});h+="</div>"}
