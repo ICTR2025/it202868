@@ -138,7 +138,7 @@ details.card summary{cursor:pointer}
 </div>
 
 
-<div class="row noprint"><button id="dl" class="b3" type="button">인쇄용 파일 저장</button><button id="dmon" class="b3" type="button">한 달치 인쇄용 파일 저장</button><button class="g b3" id="dsave" type="button">임시저장</button><span class="note" id="dsmsg"></span><div class="note" style="flex-basis:100%">※ ‘인쇄용 파일 저장’을 누르면 일일업무일지 양식의 파일이 저장됩니다. 파일을 열면 인쇄 창이 뜨며, 프린터 대신 ‘PDF로 저장’을 선택할 수도 있습니다.</div></div>
+<div class="row noprint"><button id="dl" class="b3" type="button">인쇄용 파일 저장</button><button id="dmon" class="b3" type="button">한 달치 인쇄용 파일 저장</button><button class="g b3" id="dsave" type="button">임시저장</button><span class="note" id="dsmsg"></span><div class="note" style="flex-basis:100%">※ ‘인쇄용 파일 저장’을 누르면 새 창이 열리며 곧바로 인쇄 창이 뜹니다. 프린터 대신 ‘PDF로 저장’을 선택하면 PDF 파일이 됩니다. (새 창이 막히면 파일이 다운로드되니, 그 파일을 열면 됩니다.)</div></div>
 </div>
 
 <div class="note noprint" style="text-align:center;margin:14px 0">화면 버전 2026-11-17 (로그인 없음)</div>
@@ -560,7 +560,14 @@ $("al").addEventListener("input",function(e){var t=e.target;if(!t.classList.cont
 $("al").addEventListener("focusout",function(e){var t=e.target;if(!t.classList.contains("tm"))return;var r=tmFix(t.value);if(r===null){t.value="";t.title="00:00~23:59 형식으로 입력해 주세요";t.classList.add("bad")}else{t.value=r;t.classList.remove("bad")}touch()});
 $("al").addEventListener("click",function(e){var b=e.target.closest(".clk");if(!b)return;var el=document.querySelector('[data-k="'+b.dataset.t+'"]');el.value=hhmm();touch()});
 $("cbox").addEventListener("click",async function(e){if(e.target.id==="creload"){var d=cur;conflict=false;dirty=false;await load(d)}});
-async function exportMonth(m){
+function showDoc(w,html,fname){
+ if(!w&&window.__exp)w=window;
+ if(w&&(w===window||!w.closed)){try{w.document.open();w.document.write(html);w.document.close();return true}catch(e){}}
+ var url=URL.createObjectURL(new Blob([html],{type:"text/html"})),a=document.createElement("a");
+ a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url)},3000);return false}
+function openBlank(){var w=null;try{w=window.open("","_blank")}catch(e){}if(w){try{w.document.write("<p style=\"font:14px sans-serif;padding:20px\">인쇄용 파일을 만드는 중입니다…</p>")}catch(e){}}return w}
+async function exportMonth(m,w){var wrote=false;
  var msg={};Object.defineProperty(msg,"textContent",{set:function(t){setStatus(t,"w")}});
  msg.textContent="만드는 중…";
  var sv={cur:cur,rec:rec,photo:photo};
@@ -573,13 +580,11 @@ async function exportMonth(m){
   rows.forEach(function(x){cur=x.log_date;rec=x.data||{};photo=x.photo||null;QO=rec;
    if(!rec.sfs)rec.sfs=SAFE.slice(0,3);if(!rec.dir)rec.dir=(rec.custom||[]).concat(rec.rnd||[]);pages.push(pageHtml())});
   QO=null;cur=sv.cur;rec=sv.rec;photo=sv.photo;
-  var url=URL.createObjectURL(new Blob([wrapDoc(pages,"일일업무일지 "+m)],{type:"text/html"})),a=document.createElement("a");
-  a.href=url;a.download="일일업무일지_"+m+".html";document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url)},3000);
-  msg.textContent=rows.length+"일치를 저장했습니다. 파일을 열어 PDF로 저장하세요."}
+  var opened=showDoc(w,wrapDoc(pages,"일일업무일지 "+m),"일일업무일지_"+m+".html");wrote=true;
+  msg.textContent=opened?rows.length+"일치 인쇄 창을 열었습니다. ‘PDF로 저장’을 선택하세요.":rows.length+"일치를 저장했습니다. 파일을 열어 PDF로 저장하세요."}
  catch(e){msg.textContent="실패: "+errMsg(e)}
- finally{QO=null;cur=sv.cur;rec=sv.rec;photo=sv.photo}};
-$("dmon").onclick=function(){var m=String(cur||"").slice(0,7);if(!/^\d{4}-\d{2}$/.test(m)){alert("일자를 먼저 선택해 주세요.");return}exportMonth(m)};
+ finally{QO=null;cur=sv.cur;rec=sv.rec;photo=sv.photo;if(w&&!wrote){try{w.close()}catch(e){}}}};
+$("dmon").onclick=function(){var m=String(cur||"").slice(0,7);if(!/^\d{4}-\d{2}$/.test(m)){alert("일자를 먼저 선택해 주세요.");return}exportMonth(m,openBlank())};
 $("dsave").onclick=async function(){
  var m=$("dsmsg");m.textContent="저장 중…";
  if(conflict){m.textContent="저장되지 않았습니다. 위 안내에서 ‘최신 내용 불러오기’를 확인하세요.";return}
@@ -587,10 +592,9 @@ $("dsave").onclick=async function(){
  try{await flush();await saveNow();var n=0;while(saving&&n<100){await sleep(100);n++}}catch(e){}
  m.textContent=(!dirty&&!conflict)?"저장했습니다 ("+hhmm()+")":"저장하지 못했습니다. 연결을 확인하세요. 자동으로 다시 시도합니다."};
 $("dl").onclick=async function(){
- await flush();collect();
- var url=URL.createObjectURL(new Blob([buildDoc()],{type:"text/html"})),a=document.createElement("a");
- a.href=url;a.download="일일업무일지_"+cur+".html";document.body.appendChild(a);a.click();a.remove();
- setTimeout(function(){URL.revokeObjectURL(url)},3000)};
+ var w=openBlank();
+ try{await flush();collect();showDoc(w,buildDoc(),"일일업무일지_"+cur+".html")}
+ catch(e){if(w){try{w.close()}catch(_){}}}};
 window.addEventListener("beforeunload",function(e){if(dirty&&!conflict){e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&dirty&&!conflict)saveNow()});
 
@@ -618,7 +622,7 @@ async function start(){
 
  await load($("date").value);
  var ex=new URLSearchParams(location.search).get("export");
- if(ex&&/^\d{4}-\d{2}$/.test(ex))await exportMonth(ex);
+ if(ex&&/^\d{4}-\d{2}$/.test(ex)){window.__exp=true;await exportMonth(ex)}
 }
 async function boot(){
  build();
