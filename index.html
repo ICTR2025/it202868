@@ -67,13 +67,20 @@ details.card summary{cursor:pointer}
 </style>
 </head>
 <body>
+<div class="wrap" id="lgwrap" style="display:none">
+<div class="card" style="max-width:420px;margin:60px auto"><h1>일일업무일지 작성 도우미</h1>
+<div class="sub">사번과 비밀번호로 로그인하세요. 한 번 로그인하면 이 컴퓨터에서는 계속 유지됩니다.</div>
+<form id="lgf"><div class="row"><label style="width:70px">사번</label><input id="lgid" type="text" inputmode="text" autocomplete="username" required style="flex:1"></div>
+<div class="row"><label style="width:70px">비밀번호</label><input id="lgpw" type="password" autocomplete="current-password" required style="flex:1"></div>
+<div class="row"><button type="submit">로그인</button><span class="note" id="lgmsg"></span></div></form>
+<div class="note" style="margin-top:8px">비밀번호를 잊으셨다면 관리자에게 문의하세요.</div></div></div>
 <div class="wrap" id="app" style="display:none">
 <aside id="nt" class="noprint" aria-label="안전보건 공지"></aside>
-<div class="row noprint" style="justify-content:space-between"><h1>일일업무일지 작성 도우미</h1><div class="row"><span id="st" class="note"></span><button class="g" id="adm" type="button">관리자</button></div></div>
-<div class="card noprint" id="admbox" style="display:none"><b>관리자 로그인</b>
- <form id="admf"><div class="row"><label style="width:70px">이메일</label><input id="adme" type="email" autocomplete="username" required style="flex:1"></div>
- <div class="row"><label style="width:70px">비밀번호</label><input id="admp" type="password" autocomplete="current-password" required style="flex:1"></div>
- <div class="row"><button type="submit">로그인</button><button type="button" class="g" id="admx">닫기</button><span class="note" id="admmsg"></span></div></form></div>
+<div class="row noprint" style="justify-content:space-between"><h1>일일업무일지 작성 도우미</h1><div class="row"><span id="st" class="note"></span><span id="who" class="note"></span><button class="g" id="pwb" type="button">비밀번호 변경</button><button class="g" id="adm" type="button" style="display:none">관리자</button><button class="g" id="lo" type="button">로그아웃</button></div></div>
+<div class="card noprint" id="pwbox" style="display:none"><b>비밀번호 변경</b>
+ <form id="pwf"><div class="row"><label style="width:100px">새 비밀번호</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required style="flex:1"></div>
+ <div class="row"><label style="width:100px">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required style="flex:1"></div>
+ <div class="row"><button type="submit">변경</button><button type="button" class="g" id="pwx">닫기</button><span class="note" id="pwmsg">8자 이상</span></div></form></div>
 <div class="sub noprint">입력한 내용은 자동으로 서버에 저장되어 다른 컴퓨터에서도 같은 내용이 보입니다. 작성이 끝나면 맨 아래 ‘인쇄용 파일 저장’을 누르세요.</div>
 
 <div class="card noprint" id="cbox" style="display:none"></div>
@@ -141,11 +148,15 @@ details.card summary{cursor:pointer}
 <div class="row noprint"><button id="dl" class="b3" type="button">인쇄용 파일 저장</button><button id="dmon" class="b3" type="button">한 달치 인쇄용 파일 저장</button><button class="g b3" id="dsave" type="button">임시저장</button><span class="note" id="dsmsg"></span><div class="note" style="flex-basis:100%">※ ‘인쇄용 파일 저장’을 누르면 새 창이 열리며 곧바로 인쇄 창이 뜹니다. 프린터 대신 ‘PDF로 저장’을 선택하면 PDF 파일이 됩니다. (새 창이 막히면 파일이 다운로드되니, 그 파일을 열면 됩니다.)</div></div>
 </div>
 
-<div class="note noprint" style="text-align:center;margin:14px 0">화면 버전 2026-11-17 (로그인 없음)</div>
+<div class="note noprint" style="text-align:center;margin:14px 0">화면 버전 2026-12-23 (사번 로그인)</div>
 <script>
 var SB_URL="https://nqxjiuklvhqzbpfqbrxx.supabase.co";
 var SB_KEY="sb_publishable_OvYm6966dyk9Z9IyiKpi_Q_bM2FBQtJ";
-var sb=null;try{if(typeof supabase!=="undefined")sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){}
+var ID_DOMAIN="gyulhyun.local"; /* Supabase에서 사번 계정을 만들 때 쓴 이메일 뒤쪽(@ 뒤) 주소와 같아야 함 */
+var sb=null;try{if(typeof supabase!=="undefined")sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
+function isAdmin(u){return !!(u&&u.app_metadata&&u.app_metadata.role==="admin")}
+function toEmail(v){v=String(v||"").trim();return v.indexOf("@")>=0?v:v+"@"+ID_DOMAIN}
+function idOf(u){var m=(u&&u.email)||"";return m.split("@")[0]}
 
 var BDEF="- 자동제어 설비 작동 이상여부 감시 및 방송장비점검";
 var CHECKERS="안한전, 이태금";
@@ -599,22 +610,62 @@ window.addEventListener("beforeunload",function(e){if(dirty&&!conflict){e.preven
 document.addEventListener("visibilitychange",function(){if(document.hidden&&dirty&&!conflict)saveNow()});
 
 /* ---- 로그인 ---- */
-$("adm").onclick=function(){var b=$("admbox");b.style.display=b.style.display==="none"?"block":"none";$("admmsg").textContent=""};
-$("admx").onclick=function(){$("admbox").style.display="none"};
-$("admf").addEventListener("submit",async function(e){
- e.preventDefault();var msg=$("admmsg"),ss=null;try{ss=window.sessionStorage;ss.setItem("_t","1");ss.removeItem("_t")}catch(x){ss=null}
- if(!ss||typeof supabase==="undefined"){msg.textContent="이 브라우저에서는 관리자 로그인을 사용할 수 없습니다.";return}
- msg.textContent="로그인 중…";
- try{var cl=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:ss,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  var r=await cl.auth.signInWithPassword({email:$("adme").value.trim(),password:$("admp").value});
-  if(r.error){var m=r.error.message||"";
-   if(/invalid login/i.test(m))msg.textContent="이메일 또는 비밀번호가 올바르지 않습니다.";
-   else if(/fetch|network|load failed/i.test(m))msg.textContent="서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.";
-   else msg.textContent="로그인하지 못했습니다: "+m;
-   return}
-  $("admp").value="";ss.setItem("dlAdminAt",String(Date.now()));await flush();location.href="admin.html";
- }catch(x){msg.textContent="로그인하지 못했습니다: "+errMsg(x)}
+function showLogin(m){$("app").style.display="none";$("lgwrap").style.display="block";$("lgmsg").textContent=m||""}
+function loginErr(m){m=m||"";
+ if(/invalid login/i.test(m))return "사번 또는 비밀번호가 올바르지 않습니다.";
+ if(/fetch|network|load failed/i.test(m))return "서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.";
+ if(/rate|too many/i.test(m))return "시도가 너무 많습니다. 잠시 후 다시 시도하세요.";
+ return "로그인하지 못했습니다: "+m}
+$("lgf").addEventListener("submit",async function(e){
+ e.preventDefault();var msg=$("lgmsg");msg.textContent="로그인 중…";
+ try{var r=await sb.auth.signInWithPassword({email:toEmail($("lgid").value),password:$("lgpw").value});
+  if(r.error){msg.textContent=loginErr(r.error.message);return}
+  $("lgpw").value="";actSet();await enter(r.data.session);
+ }catch(x){msg.textContent=loginErr(errMsg(x))}
 });
+$("lo").onclick=async function(){try{await sb.auth.signOut()}catch(e){}location.reload()};
+$("adm").onclick=function(){location.href="admin.html"};
+$("pwb").onclick=function(){var b=$("pwbox");b.style.display=b.style.display==="none"?"block":"none";$("pwmsg").textContent="8자 이상"};
+$("pwx").onclick=function(){$("pwbox").style.display="none"};
+$("pwf").addEventListener("submit",async function(e){
+ e.preventDefault();var m=$("pwmsg"),p1=$("pw1").value,p2=$("pw2").value;
+ if(p1.length<8){m.textContent="8자 이상 입력하세요.";return}
+ if(p1!==p2){m.textContent="두 비밀번호가 다릅니다.";return}
+ m.textContent="변경 중…";
+ try{var r=await sb.auth.updateUser({password:p1});if(r.error)throw r.error;
+  $("pw1").value="";$("pw2").value="";m.textContent="변경되었습니다.";setTimeout(function(){$("pwbox").style.display="none"},1500)}
+ catch(x){m.textContent="변경하지 못했습니다: "+errMsg(x)}
+});
+/* ---- 30분 무입력 자동 로그아웃 (탭·페이지 공통) ---- */
+var IDLE_MS=30*60*1000,ACT_KEY="dlActAt";
+function actGet(){try{return +localStorage.getItem(ACT_KEY)||0}catch(e){return 0}}
+function actSet(){try{localStorage.setItem(ACT_KEY,String(Date.now()))}catch(e){}}
+function actStale(){var a=actGet();return !a||Date.now()-a>IDLE_MS}
+var _lastBump=0;
+function bump(){var n=Date.now();if(n-_lastBump<5000)return;_lastBump=n;actSet()}
+function watchIdle(){
+ actSet();_lastBump=Date.now();
+ ["keydown","input","click","change","touchstart","wheel","mousemove"].forEach(function(ev){document.addEventListener(ev,bump,true)});
+ setInterval(idleCheck,15000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)idleCheck()});
+}
+async function idleCheck(){if(actStale())await idleOut()}
+async function idleOut(){
+ try{if(typeof flush==="function"&&typeof dirty!=="undefined"&&dirty)await flush()}catch(e){}
+ try{await sb.auth.signOut()}catch(e){}
+ try{sessionStorage.setItem("dlIdleMsg","30분 이상 사용하지 않아 자동으로 로그아웃되었습니다.")}catch(e){}
+ try{localStorage.removeItem(ACT_KEY)}catch(e){}
+ location.href="index.html"
+}
+function idleMsg(){var m="";try{m=sessionStorage.getItem("dlIdleMsg")||"";sessionStorage.removeItem("dlIdleMsg")}catch(e){}return m}
+var entered=false;
+async function enter(session){
+ if(entered)return;entered=true;watchIdle();
+ var u=session&&session.user;$("lgwrap").style.display="none";
+ $("who").textContent=u?("사번 "+idOf(u)):"";
+ $("adm").style.display=isAdmin(u)?"":"none";
+ await start();
+}
 async function start(){
  $("app").style.display="block";
  await loadLists();
@@ -626,8 +677,13 @@ async function start(){
 }
 async function boot(){
  build();
- if(!sb){$("app").style.display="block";setStatus("서버 연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침하세요.","err");return}
- await start();
+ if(!sb){$("lgwrap").style.display="none";$("app").style.display="block";setStatus("서버 연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침하세요.","err");return}
+ sb.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT"&&entered)location.reload()});
+ var r=await sb.auth.getSession();
+ if(r.data&&r.data.session){
+  if(actStale()){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(ACT_KEY)}catch(e){}showLogin(idleMsg()||"30분 이상 사용하지 않아 로그아웃되었습니다. 다시 로그인하세요.");return}
+  await enter(r.data.session)}
+ else showLogin(idleMsg());
 }
 boot();
 

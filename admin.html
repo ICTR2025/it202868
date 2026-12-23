@@ -71,9 +71,9 @@ details.card summary{cursor:pointer}
 </head>
 <body>
 <div class="wrap" id="login" style="display:none;max-width:380px">
- <div class="card"><h1>관리자 로그인</h1>
+ <div class="card"><h1>관리자 로그인</h1><div class="sub">관리자 권한이 있는 계정만 사용할 수 있습니다.</div>
  <form id="lgf">
-  <div class="row"><label style="width:70px">이메일</label><input id="lge" type="email" autocomplete="username" required style="flex:1"></div>
+  <div class="row"><label style="width:70px">사번</label><input id="lge" type="text" autocomplete="username" required style="flex:1"></div>
   <div class="row"><label style="width:70px">비밀번호</label><input id="lgp" type="password" autocomplete="current-password" required style="flex:1"></div>
   <div class="row"><button type="submit">로그인</button><a href="index.html" class="btn g" style="text-decoration:none">일지로 돌아가기</a><span class="note" id="lgmsg"></span></div>
  </form></div>
@@ -149,27 +149,50 @@ function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&
 function errMsg(e){return(e&&e.message)?e.message:"오류"}
 function lines(v){return v.split("\n").map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i})}
 function setStatus(t,c){var s=$("st");s.textContent=t;s.className="note st-"+(c||"w")}
-var ss=null;try{ss=window.sessionStorage;ss.setItem("_t","1");ss.removeItem("_t")}catch(e){ss=null}
-var sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:ss||undefined,persistSession:!!ss,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
+var ID_DOMAIN="gyulhyun.local"; /* index.html과 같은 값 */
+function isAdmin(u){return !!(u&&u.app_metadata&&u.app_metadata.role==="admin")}
+function toEmail(v){v=String(v||"").trim();return v.indexOf("@")>=0?v:v+"@"+ID_DOMAIN}
+var sb=null;try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){}
 var LIMIT=30*60*1000;
 function now(){return new Date().toISOString()}
 async function up(key,value){var r=await sb.from("settings").upsert({key:key,value:value,updated_at:now()});if(r.error)throw r.error}
 
-/* ---- 로그인 / 자동 로그아웃 ---- */
+/* ---- 로그인 (관리자 권한 확인) ---- */
 function showLogin(m){$("login").style.display="block";$("app").style.display="none";$("lgmsg").textContent=m||""}
 $("lgf").addEventListener("submit",async function(e){
- e.preventDefault();if(!sb||!ss){$("lgmsg").textContent="이 브라우저에서는 로그인을 사용할 수 없습니다.";return}
+ e.preventDefault();if(!sb){$("lgmsg").textContent="서버 연결 도구를 불러오지 못했습니다.";return}
  $("lgmsg").textContent="로그인 중…";
- try{var r=await sb.auth.signInWithPassword({email:$("lge").value.trim(),password:$("lgp").value});
+ try{var r=await sb.auth.signInWithPassword({email:toEmail($("lge").value),password:$("lgp").value});
   if(r.error){var m=r.error.message||"";
-   $("lgmsg").textContent=/invalid login/i.test(m)?"이메일 또는 비밀번호가 올바르지 않습니다.":/fetch|network|load failed/i.test(m)?"서버에 연결하지 못했습니다.":"로그인하지 못했습니다: "+m;return}
-  $("lgp").value="";ss.setItem("dlAdminAt",String(Date.now()));await start();
+   $("lgmsg").textContent=/invalid login/i.test(m)?"사번 또는 비밀번호가 올바르지 않습니다.":/fetch|network|load failed/i.test(m)?"서버에 연결하지 못했습니다.":"로그인하지 못했습니다: "+m;return}
+  $("lgp").value="";
+  if(!isAdmin(r.data.session.user)){try{await sb.auth.signOut()}catch(x){}showLogin("관리자 권한이 없는 계정입니다.");return}
+  await start();
  }catch(x){$("lgmsg").textContent="로그인하지 못했습니다: "+errMsg(x)}});
-async function logout(msg){try{ss.removeItem("dlAdminAt")}catch(e){}try{await sb.auth.signOut()}catch(e){}showLogin(msg||"")}
+/* ---- 30분 무입력 자동 로그아웃 (탭·페이지 공통) ---- */
+var IDLE_MS=30*60*1000,ACT_KEY="dlActAt";
+function actGet(){try{return +localStorage.getItem(ACT_KEY)||0}catch(e){return 0}}
+function actSet(){try{localStorage.setItem(ACT_KEY,String(Date.now()))}catch(e){}}
+function actStale(){var a=actGet();return !a||Date.now()-a>IDLE_MS}
+var _lastBump=0;
+function bump(){var n=Date.now();if(n-_lastBump<5000)return;_lastBump=n;actSet()}
+function watchIdle(){
+ actSet();_lastBump=Date.now();
+ ["keydown","input","click","change","touchstart","wheel","mousemove"].forEach(function(ev){document.addEventListener(ev,bump,true)});
+ setInterval(idleCheck,15000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)idleCheck()});
+}
+async function idleCheck(){if(actStale())await idleOut()}
+async function idleOut(){
+ try{if(typeof flush==="function"&&typeof dirty!=="undefined"&&dirty)await flush()}catch(e){}
+ try{await sb.auth.signOut()}catch(e){}
+ try{sessionStorage.setItem("dlIdleMsg","30분 이상 사용하지 않아 자동으로 로그아웃되었습니다.")}catch(e){}
+ try{localStorage.removeItem(ACT_KEY)}catch(e){}
+ location.href="index.html"
+}
+function idleMsg(){var m="";try{m=sessionStorage.getItem("dlIdleMsg")||"";sessionStorage.removeItem("dlIdleMsg")}catch(e){}return m}
+async function logout(msg){try{await sb.auth.signOut()}catch(e){}location.href="index.html"}
 $("lgout").onclick=function(){logout("")};
-function bump(){try{if($("app").style.display==="block")ss.setItem("dlAdminAt",String(Date.now()))}catch(e){}}
-["keydown","input","click","change","touchstart","wheel"].forEach(function(ev){document.addEventListener(ev,bump,true)});
-setInterval(function(){if($("app").style.display!=="block")return;var at=+ss.getItem("dlAdminAt");if(!at||Date.now()-at>LIMIT)logout("30분 동안 입력이 없어 자동으로 로그아웃되었습니다.")},15000);
 
 /* ---- 불러오기 ---- */
 var POOL=POOL_DEF.slice(),SAFE=SAFE_DEF.slice(),WT=[],NM={list:NAMES.slice(),exempt:[15],exemptLabel:"근로시간면제",checkers:"안한전, 이태금",offChecker:"경정비 일상검사"};
@@ -306,15 +329,18 @@ $("delallgo").onclick=async function(){
 
 /* ---- 시작 ---- */
 async function start(){
- $("login").style.display="none";$("app").style.display="block";
+ $("login").style.display="none";$("app").style.display="block";actSet();watchIdle();
  var d=new Date(),z=function(v){return("0"+v).slice(-2)};$("bkm").value=d.getFullYear()+"-"+z(d.getMonth()+1);$("deld").value="";
  await loadAll();
 }
 async function boot(){
  if(!sb){showLogin("서버 연결 도구를 불러오지 못했습니다. 새로고침해 주세요.");return}
- try{var r=await sb.auth.getSession();var at=+(ss&&ss.getItem("dlAdminAt"));
-  if(r.data&&r.data.session&&at&&Date.now()-at<LIMIT){await start();return}
-  if(r.data&&r.data.session){try{await sb.auth.signOut()}catch(e){}}}catch(e){}
+ try{var r=await sb.auth.getSession();
+  if(r.data&&r.data.session){
+   if(actStale()){try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(ACT_KEY)}catch(e){}showLogin("30분 이상 사용하지 않아 로그아웃되었습니다. 다시 로그인하세요.");return}
+   if(isAdmin(r.data.session.user)){await start();return}
+   showLogin("관리자 권한이 없는 계정으로 로그인되어 있습니다. 일지 화면으로 돌아가세요.");return}
+ }catch(e){}
  showLogin("");
 }
 boot();
