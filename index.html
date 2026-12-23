@@ -69,6 +69,7 @@ details.card summary{cursor:pointer}
 <body>
 <div class="wrap" id="lgwrap" style="display:none">
 <div class="card" style="max-width:420px;margin:60px auto"><h1>일일업무일지 작성 도우미</h1>
+<div class="sub">사번과 비밀번호로 로그인하세요. 로그인 후 30분 동안 사용하지 않으면 자동으로 로그아웃됩니다.</div>
 <form id="lgf"><div class="row"><label style="width:70px">사번</label><input id="lgid" type="text" inputmode="text" autocomplete="username" required style="flex:1"></div>
 <div class="row"><label style="width:70px">비밀번호</label><input id="lgpw" type="password" autocomplete="current-password" required style="flex:1"></div>
 <div class="row"><button type="submit">로그인</button><span class="note" id="lgmsg"></span></div></form>
@@ -120,7 +121,7 @@ details.card summary{cursor:pointer}
 
 <div class="card" id="cardTbm"><h2>작업 전 안전소통회의(TBM)</h2><div class="note noprint offnote" style="display:none;color:#c62828">주말·공휴일에는 TBM을 실시하지 않아 입력이 비활성화되며 인쇄 시 공란으로 나옵니다.</div>
  <div class="row"><label>시간</label><input data-k="tbm_t" value="09:00~09:10 / 13:00~13:10" style="flex:1;min-width:200px"></div>
- <div class="row"><label>참여</label><input data-k="tbm_p" placeholder="예: 정명진 외 10명" style="flex:1;min-width:200px"></div>
+ <div class="row"><label>참여</label><input data-k="tbm_p" placeholder="예: 홍길동 외 10명" style="flex:1;min-width:200px"></div>
  <div class="row"><label>TBM 리더</label><input data-k="tbm_l" style="flex:1;min-width:200px"></div>
  <div class="row"><label>작업공정</label><input data-k="tbm_w" style="flex:1;min-width:200px"><button type="button" class="g noprint" id="wauto">자동 작성</button></div>
  <div class="row" style="gap:8px;margin:0"><label style="margin:0">안전조치 (선택한 항목이 자동 입력됩니다)</label><button class="g noprint" id="sfshuf" type="button">다시 뽑기</button></div>
@@ -158,7 +159,7 @@ function toEmail(v){v=String(v||"").trim();return v.indexOf("@")>=0?v:v+"@"+ID_D
 function idOf(u){var m=(u&&u.email)||"";return m.split("@")[0]}
 
 var BDEF="- 자동제어 설비 작동 이상여부 감시 및 방송장비점검";
-var CHECKERS="안한전, 이태금";
+var CHECKERS="";
 var HOL_BASE={
 "2026-01-01":1,"2026-02-16":1,"2026-02-17":1,"2026-02-18":1,"2026-03-01":1,"2026-03-02":1,"2026-05-01":1,"2026-05-05":1,"2026-05-24":1,"2026-05-25":1,"2026-06-03":1,"2026-06-06":1,"2026-07-17":1,"2026-08-15":1,"2026-08-17":1,"2026-09-24":1,"2026-09-25":1,"2026-09-26":1,"2026-10-03":1,"2026-10-05":1,"2026-10-09":1,"2026-12-25":1,
 "2027-01-01":1,"2027-02-06":1,"2027-02-07":1,"2027-02-08":1,"2027-02-09":1,"2027-03-01":1,"2027-05-01":1,"2027-05-03":1,"2027-05-05":1,"2027-05-13":1,"2027-06-06":1,"2027-07-17":1,"2027-07-19":1,"2027-08-15":1,"2027-08-16":1,"2027-09-14":1,"2027-09-15":1,"2027-09-16":1,"2027-10-03":1,"2027-10-04":1,"2027-10-09":1,"2027-10-11":1,"2027-12-25":1,"2027-12-27":1,
@@ -176,8 +177,8 @@ var SAFE_DEF=["금일 작업별 유해·위험요인 파악 및 안전관리 대
 var DIV=[["m","기 계"],["e","전 기"],["f","소 방"],["v","환 경"],["c","조경·건축"],["b","방 재 실"]];
 var CHK=[["일일/주간"],["월간이상"],["기타"]];
 var CB=["lm","le","lf","lv","lc"];
-var EXEMPT={"우제영":"근로시간면제"},CHK_OFF="경정비 일상검사";
-var NAMES=["이근수","유성재","이이규","노성주","김종원","위차준","정용기","송대성","이경탁","남상준","김대우","최철훈","정명진","전면우","정일서","우제영"];
+var EXEMPT={},CHK_OFF="경정비 일상검사";
+var NAMES=["작업자1","작업자2","작업자3","작업자4","작업자5","작업자6","작업자7","작업자8","작업자9","작업자10","작업자11","작업자12","작업자13","작업자14","작업자15","작업자16"];
 
 var POOL=POOL_DEF.slice(),SAFE=SAFE_DEF.slice();
 var $=function(i){return document.getElementById(i)};
@@ -485,7 +486,7 @@ async function loadLists(){
 async function loadNames(){
  try{var r=await sb.from("settings").select("value").eq("key","names").maybeSingle();if(r.error)throw r.error;
   var v=r.data&&r.data.value;
-  if(v&&Array.isArray(v.list)&&v.list.length===16){NAMES=v.list.slice();EXEMPT={};(v.exempt||[]).forEach(function(i){if(NAMES[i])EXEMPT[NAMES[i]]=v.exemptLabel||"근로시간면제"});if(v.checkers)CHECKERS=v.checkers;if(v.offChecker)CHK_OFF=v.offChecker}}
+  if(v&&Array.isArray(v.list)&&v.list.length===16){NAMES=v.list.slice();EXEMPT={};(v.exempt||[]).forEach(function(i){if(NAMES[i])EXEMPT[NAMES[i]]=v.exemptLabel||"근로시간면제"});if(v.checkers)CHECKERS=v.checkers;if(v.offChecker)CHK_OFF=v.offChecker}else setStatus("작업자 이름이 등록되어 있지 않습니다. 관리자 페이지의 ‘작업자 이름’에서 등록하세요.","err")}
  catch(e){}
  buildAl();
 }
